@@ -1,0 +1,974 @@
+{
+  "browser": {
+    "engine": "WebKit",
+    "version": "27.2",
+    "cssViewport": [
+      1600,
+      950
+    ],
+    "devicePixelRatio": 2
+  },
+  "revisions": {
+    "before": "7cf8b0f0d31903c5328c44121fef901f45b1f234",
+    "rim": "25642c0cca0e20561df994888c55955b0188ca2c",
+    "after": "f3bd15af3b9a34f9c5f83b66dc612e8918c1bd6b"
+  },
+  "mesh": {
+    "AIT": {
+      "before": {
+        "vertices": 13844,
+        "triangles": 6668,
+        "vertexBytes": 276880,
+        "indexBytes": 40008,
+        "vertexPath": "../../hips-rim/captures/AIT/before.f32",
+        "indexPath": "../../hips-rim/captures/AIT/indices.u16"
+      },
+      "rim": {
+        "vertices": 13844,
+        "triangles": 6668,
+        "vertexBytes": 276880,
+        "indexBytes": 40008,
+        "vertexPath": "../../hips-rim/captures/AIT/after.f32",
+        "indexPath": "../../hips-rim/captures/AIT/indices.u16"
+      },
+      "after": {
+        "vertices": 7217,
+        "triangles": 14208,
+        "vertexBytes": 144340,
+        "indexBytes": 85248,
+        "vertexPath": "AIT/after.f32",
+        "indexPath": "AIT/indices.u16"
+      }
+    },
+    "MOL": {
+      "before": {
+        "vertices": 13844,
+        "triangles": 6668,
+        "vertexBytes": 276880,
+        "indexBytes": 40008,
+        "vertexPath": "../../hips-rim/captures/MOL/before.f32",
+        "indexPath": "../../hips-rim/captures/MOL/indices.u16"
+      },
+      "rim": {
+        "vertices": 13844,
+        "triangles": 6668,
+        "vertexBytes": 276880,
+        "indexBytes": 40008,
+        "vertexPath": "../../hips-rim/captures/MOL/before.f32",
+        "indexPath": "../../hips-rim/captures/MOL/indices.u16"
+      },
+      "after": {
+        "vertices": 7217,
+        "triangles": 14208,
+        "vertexBytes": 144340,
+        "indexBytes": 85248,
+        "vertexPath": "MOL/after.f32",
+        "indexPath": "MOL/indices.u16"
+      }
+    },
+    "SIN": {
+      "before": {
+        "vertices": 13844,
+        "triangles": 6668,
+        "vertexBytes": 276880,
+        "indexBytes": 40008,
+        "vertexPath": "../../hips-rim/captures/SIN/before.f32",
+        "indexPath": "../../hips-rim/captures/SIN/indices.u16"
+      },
+      "rim": {
+        "vertices": 13844,
+        "triangles": 6668,
+        "vertexBytes": 276880,
+        "indexBytes": 40008,
+        "vertexPath": "../../hips-rim/captures/SIN/before.f32",
+        "indexPath": "../../hips-rim/captures/SIN/indices.u16"
+      },
+      "after": {
+        "vertices": 7217,
+        "triangles": 14208,
+        "vertexBytes": 144340,
+        "indexBytes": 85248,
+        "vertexPath": "SIN/after.f32",
+        "indexPath": "SIN/indices.u16"
+      }
+    },
+    "ZEA": {
+      "before": {
+        "vertices": 13844,
+        "triangles": 6668,
+        "vertexBytes": 276880,
+        "indexBytes": 40008,
+        "vertexPath": "../../hips-rim/captures/ZEA/before.f32",
+        "indexPath": "../../hips-rim/captures/ZEA/indices.u16"
+      },
+      "rim": {
+        "vertices": 13844,
+        "triangles": 6668,
+        "vertexBytes": 276880,
+        "indexBytes": 40008,
+        "vertexPath": "../../hips-rim/captures/ZEA/before.f32",
+        "indexPath": "../../hips-rim/captures/ZEA/indices.u16"
+      },
+      "after": {
+        "vertices": 7217,
+        "triangles": 14208,
+        "vertexBytes": 144340,
+        "indexBytes": 85248,
+        "vertexPath": "ZEA/after.f32",
+        "indexPath": "ZEA/indices.u16"
+      }
+    },
+    "MER": {
+      "before": {
+        "vertices": 16384,
+        "triangles": 8192,
+        "vertexBytes": 327680,
+        "indexBytes": 49152,
+        "vertexPath": "../../hips-rim/captures/MER/before.f32",
+        "indexPath": "../../hips-rim/captures/MER/indices.u16"
+      },
+      "rim": {
+        "vertices": 16384,
+        "triangles": 8192,
+        "vertexBytes": 327680,
+        "indexBytes": 49152,
+        "vertexPath": "../../hips-rim/captures/MER/before.f32",
+        "indexPath": "../../hips-rim/captures/MER/indices.u16"
+      },
+      "after": {
+        "vertices": 16384,
+        "triangles": 8192,
+        "vertexBytes": 327680,
+        "indexBytes": 49152,
+        "vertexPath": "MER/after.f32",
+        "indexPath": "../../hips-rim/captures/MER/indices.u16"
+      }
+    },
+    "TAN": {
+      "before": {
+        "vertices": 16384,
+        "triangles": 8192,
+        "vertexBytes": 327680,
+        "indexBytes": 49152,
+        "vertexPath": "../../hips-rim/captures/TAN/before.f32",
+        "indexPath": "../../hips-rim/captures/TAN/indices.u16"
+      },
+      "rim": {
+        "vertices": 16384,
+        "triangles": 8192,
+        "vertexBytes": 327680,
+        "indexBytes": 49152,
+        "vertexPath": "../../hips-rim/captures/TAN/before.f32",
+        "indexPath": "../../hips-rim/captures/TAN/indices.u16"
+      },
+      "after": {
+        "vertices": 16384,
+        "triangles": 8192,
+        "vertexBytes": 327680,
+        "indexBytes": 49152,
+        "vertexPath": "../../hips-rim/captures/TAN/before.f32",
+        "indexPath": "../../hips-rim/captures/TAN/indices.u16"
+      }
+    },
+    "STG": {
+      "before": {
+        "vertices": 16384,
+        "triangles": 8192,
+        "vertexBytes": 327680,
+        "indexBytes": 49152,
+        "vertexPath": "../../hips-rim/captures/STG/before.f32",
+        "indexPath": "../../hips-rim/captures/STG/indices.u16"
+      },
+      "rim": {
+        "vertices": 16384,
+        "triangles": 8192,
+        "vertexBytes": 327680,
+        "indexBytes": 49152,
+        "vertexPath": "../../hips-rim/captures/STG/before.f32",
+        "indexPath": "../../hips-rim/captures/STG/indices.u16"
+      },
+      "after": {
+        "vertices": 16384,
+        "triangles": 8192,
+        "vertexBytes": 327680,
+        "indexBytes": 49152,
+        "vertexPath": "../../hips-rim/captures/STG/before.f32",
+        "indexPath": "../../hips-rim/captures/STG/indices.u16"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "rim-north-east",
+      "title": "Northeast rim",
+      "description": "An off-center streak near the northern rim.",
+      "projection": "AIT",
+      "x": -0.8748,
+      "y": 0.4582,
+      "longitude": 176.79463812295467,
+      "latitude": 27.635293741743784,
+      "sigmaDegrees": 0.16,
+      "before": "../../hips-rim/captures/spots/rim-north-east/before.png",
+      "rim": "../../hips-rim/captures/spots/rim-north-east/after.png",
+      "after": "spots/rim-north-east/after.png",
+      "center": [
+        48.320000000000505,
+        48.44000000000028
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 13273,
+          "halfMaximumPixels": 42,
+          "centroidErrorDevicePx": 6.752
+        },
+        "rim": {
+          "redExcessSum": 3958,
+          "halfMaximumPixels": 11,
+          "centroidErrorDevicePx": 0.182
+        },
+        "after": {
+          "redExcessSum": 4125,
+          "halfMaximumPixels": 12,
+          "centroidErrorDevicePx": 0.381
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "rim-north-west",
+      "title": "Northwest rim",
+      "description": "A spot very close to the rim.",
+      "projection": "AIT",
+      "x": 0.87585,
+      "y": 0.4698,
+      "longitude": 181.58316842576087,
+      "latitude": 28.206529350081237,
+      "sigmaDegrees": 0.16,
+      "before": "../../hips-rim/captures/spots/rim-north-west/before.png",
+      "rim": "../../hips-rim/captures/spots/rim-north-west/after.png",
+      "after": "spots/rim-north-west/after.png",
+      "center": [
+        48.36000000000013,
+        48.159999999999854
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 176,
+          "halfMaximumPixels": 0,
+          "centroidErrorDevicePx": 0.989
+        },
+        "rim": {
+          "redExcessSum": 3957,
+          "halfMaximumPixels": 12,
+          "centroidErrorDevicePx": 0.029
+        },
+        "after": {
+          "redExcessSum": 3900,
+          "halfMaximumPixels": 11,
+          "centroidErrorDevicePx": 0.344
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "rim-south-east",
+      "title": "Southeast rim",
+      "description": "A faintly displaced spot near the southern rim.",
+      "projection": "AIT",
+      "x": -0.87084,
+      "y": -0.47052,
+      "longitude": 177.36257529317706,
+      "latitude": -28.376268087349388,
+      "sigmaDegrees": 0.16,
+      "before": "../../hips-rim/captures/spots/rim-south-east/before.png",
+      "rim": "../../hips-rim/captures/spots/rim-south-east/after.png",
+      "after": "spots/rim-south-east/after.png",
+      "center": [
+        47.65599999999955,
+        48.41600000000017
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 9509,
+          "halfMaximumPixels": 28,
+          "centroidErrorDevicePx": 7.138
+        },
+        "rim": {
+          "redExcessSum": 3840,
+          "halfMaximumPixels": 11,
+          "centroidErrorDevicePx": 0.376
+        },
+        "after": {
+          "redExcessSum": 3911,
+          "halfMaximumPixels": 11,
+          "centroidErrorDevicePx": 0.466
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "rim-south-west",
+      "title": "Southwest rim",
+      "description": "The southern rim spot reflected in longitude.",
+      "projection": "AIT",
+      "x": 0.87084,
+      "y": -0.47052,
+      "longitude": 182.63742470682294,
+      "latitude": -28.376268087349388,
+      "sigmaDegrees": 0.16,
+      "before": "../../hips-rim/captures/spots/rim-south-west/before.png",
+      "rim": "../../hips-rim/captures/spots/rim-south-west/after.png",
+      "after": "spots/rim-south-west/after.png",
+      "center": [
+        48.34400000000096,
+        48.41600000000017
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 9546,
+          "halfMaximumPixels": 28,
+          "centroidErrorDevicePx": 7.122
+        },
+        "rim": {
+          "redExcessSum": 3877,
+          "halfMaximumPixels": 11,
+          "centroidErrorDevicePx": 0.423
+        },
+        "after": {
+          "redExcessSum": 3911,
+          "halfMaximumPixels": 11,
+          "centroidErrorDevicePx": 0.466
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "control",
+      "title": "Interior control",
+      "description": "An interior spot away from the original rim adjustment.",
+      "projection": "AIT",
+      "x": -0.95225,
+      "y": 0.2018,
+      "longitude": 173.84814976187585,
+      "latitude": 11.948310355797075,
+      "sigmaDegrees": 0.16,
+      "before": "../../hips-rim/captures/spots/control/before.png",
+      "rim": "../../hips-rim/captures/spots/control/after.png",
+      "after": "spots/control/after.png",
+      "center": [
+        48.39999999999958,
+        47.559999999999945
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 3920,
+          "halfMaximumPixels": 12,
+          "centroidErrorDevicePx": 0.387
+        },
+        "rim": {
+          "redExcessSum": 3920,
+          "halfMaximumPixels": 12,
+          "centroidErrorDevicePx": 0.387
+        },
+        "after": {
+          "redExcessSum": 3624,
+          "halfMaximumPixels": 10,
+          "centroidErrorDevicePx": 0.195
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "polar-south",
+      "title": "South polar cap",
+      "description": "A compact spot in the southern polar cap.",
+      "projection": "AIT",
+      "x": -0.0184,
+      "y": -0.986875,
+      "longitude": 71.80946733522289,
+      "latitude": -88.17900399579817,
+      "sigmaDegrees": 0.12,
+      "before": "../../hips-rim/captures/spots/polar-south/before.png",
+      "rim": "../../hips-rim/captures/spots/polar-south/after.png",
+      "after": "spots/polar-south/after.png",
+      "center": [
+        47.559999999999036,
+        48.49999999999932
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 2459,
+          "halfMaximumPixels": 8,
+          "centroidErrorDevicePx": 9.834
+        },
+        "rim": {
+          "redExcessSum": 1591,
+          "halfMaximumPixels": 4,
+          "centroidErrorDevicePx": 18.738
+        },
+        "after": {
+          "redExcessSum": 2204,
+          "halfMaximumPixels": 6,
+          "centroidErrorDevicePx": 0.311
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "polar-north",
+      "title": "North polar cap",
+      "description": "The polar spot reflected in latitude.",
+      "projection": "AIT",
+      "x": -0.0184,
+      "y": 0.986875,
+      "longitude": 71.80946733522289,
+      "latitude": 88.17900399579817,
+      "sigmaDegrees": 0.12,
+      "before": "../../hips-rim/captures/spots/polar-north/before.png",
+      "rim": "../../hips-rim/captures/spots/polar-north/after.png",
+      "after": "spots/polar-north/after.png",
+      "center": [
+        47.559999999999036,
+        47.500000000000625
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 3363,
+          "halfMaximumPixels": 11,
+          "centroidErrorDevicePx": 5.734
+        },
+        "rim": {
+          "redExcessSum": 4467,
+          "halfMaximumPixels": 14,
+          "centroidErrorDevicePx": 13.458
+        },
+        "after": {
+          "redExcessSum": 2204,
+          "halfMaximumPixels": 6,
+          "centroidErrorDevicePx": 0.311
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "mol-edge",
+      "title": "MOL Edge",
+      "description": "Synthetic source at the selected projected position.",
+      "projection": "MOL",
+      "x": -0.87084,
+      "y": -0.47052,
+      "longitude": 177.64403385277737,
+      "latitude": -35.182327868120446,
+      "sigmaDegrees": 0.16,
+      "before": "spots/mol-edge/before.png",
+      "rim": "spots/mol-edge/before.png",
+      "after": "spots/mol-edge/after.png",
+      "center": [
+        47.65600000000009,
+        48.41599999999994
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 9841,
+          "halfMaximumPixels": 32,
+          "centroidErrorDevicePx": 7.123
+        },
+        "rim": {
+          "redExcessSum": 9841,
+          "halfMaximumPixels": 32,
+          "centroidErrorDevicePx": 7.123
+        },
+        "after": {
+          "redExcessSum": 3893,
+          "halfMaximumPixels": 11,
+          "centroidErrorDevicePx": 0.414
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "mol-north",
+      "title": "MOL North polar cap",
+      "description": "Synthetic source at the selected projected position.",
+      "projection": "MOL",
+      "x": -0.0184,
+      "y": 0.986875,
+      "longitude": 20.509515423122355,
+      "latitude": 86.56033752503652,
+      "sigmaDegrees": 0.12,
+      "before": "spots/mol-north/before.png",
+      "rim": "spots/mol-north/before.png",
+      "after": "spots/mol-north/after.png",
+      "center": [
+        47.559999999999945,
+        48.499999999999886
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 3967,
+          "halfMaximumPixels": 10,
+          "centroidErrorDevicePx": 5.837
+        },
+        "rim": {
+          "redExcessSum": 3967,
+          "halfMaximumPixels": 10,
+          "centroidErrorDevicePx": 5.837
+        },
+        "after": {
+          "redExcessSum": 2153,
+          "halfMaximumPixels": 5,
+          "centroidErrorDevicePx": 0.079
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "mol-south",
+      "title": "MOL South polar cap",
+      "description": "Synthetic source at the selected projected position.",
+      "projection": "MOL",
+      "x": -0.0184,
+      "y": -0.986875,
+      "longitude": 20.509515423122355,
+      "latitude": -86.56033752503652,
+      "sigmaDegrees": 0.12,
+      "before": "spots/mol-south/before.png",
+      "rim": "spots/mol-south/before.png",
+      "after": "spots/mol-south/after.png",
+      "center": [
+        47.559999999999945,
+        47.5
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 4491,
+          "halfMaximumPixels": 12,
+          "centroidErrorDevicePx": 6.407
+        },
+        "rim": {
+          "redExcessSum": 4491,
+          "halfMaximumPixels": 12,
+          "centroidErrorDevicePx": 6.407
+        },
+        "after": {
+          "redExcessSum": 2153,
+          "halfMaximumPixels": 5,
+          "centroidErrorDevicePx": 0.079
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "sin-edge",
+      "title": "SIN Edge",
+      "description": "Synthetic source at the selected projected position.",
+      "projection": "SIN",
+      "x": -0.87084,
+      "y": -0.47052,
+      "longitude": 80.71972731809629,
+      "latitude": -28.068056153603557,
+      "sigmaDegrees": 0.16,
+      "before": "spots/sin-edge/before.png",
+      "rim": "spots/sin-edge/before.png",
+      "after": "spots/sin-edge/after.png",
+      "center": [
+        47.65600000000009,
+        47.83200000000011
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 12272,
+          "halfMaximumPixels": 31,
+          "centroidErrorDevicePx": 5.65
+        },
+        "rim": {
+          "redExcessSum": 12272,
+          "halfMaximumPixels": 31,
+          "centroidErrorDevicePx": 5.65
+        },
+        "after": {
+          "redExcessSum": 4726,
+          "halfMaximumPixels": 13,
+          "centroidErrorDevicePx": 0.483
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "zea-edge",
+      "title": "ZEA Edge",
+      "description": "Synthetic source at the selected projected position.",
+      "projection": "ZEA",
+      "x": -0.87084,
+      "y": -0.47052,
+      "longitude": 165.5172008442637,
+      "latitude": -7.695467418248162,
+      "sigmaDegrees": 0.16,
+      "before": "spots/zea-edge/before.png",
+      "rim": "spots/zea-edge/before.png",
+      "after": "spots/zea-edge/after.png",
+      "center": [
+        47.65600000000043,
+        47.83200000000011
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 16035,
+          "halfMaximumPixels": 53,
+          "centroidErrorDevicePx": 6.504
+        },
+        "rim": {
+          "redExcessSum": 16035,
+          "halfMaximumPixels": 53,
+          "centroidErrorDevicePx": 6.504
+        },
+        "after": {
+          "redExcessSum": 8635,
+          "halfMaximumPixels": 26,
+          "centroidErrorDevicePx": 0.568
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "mer-edge",
+      "title": "MER Edge",
+      "description": "Synthetic source at the selected projected position.",
+      "projection": "MER",
+      "x": 0.984,
+      "y": 0.125,
+      "longitude": 182.88,
+      "latitude": 21.943045533438173,
+      "sigmaDegrees": 0.16,
+      "before": "spots/mer-edge/before.png",
+      "rim": "spots/mer-edge/before.png",
+      "after": "spots/mer-edge/after.png",
+      "center": [
+        24.400000000000546,
+        24
+      ],
+      "width": 48,
+      "height": 48,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 5593,
+          "halfMaximumPixels": 15,
+          "centroidErrorDevicePx": 11.512
+        },
+        "rim": {
+          "redExcessSum": 5593,
+          "halfMaximumPixels": 15,
+          "centroidErrorDevicePx": 11.512
+        },
+        "after": {
+          "redExcessSum": 3793,
+          "halfMaximumPixels": 10,
+          "centroidErrorDevicePx": 0.168
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "tan-edge",
+      "title": "TAN Edge",
+      "description": "Synthetic source at the selected projected position.",
+      "projection": "TAN",
+      "x": -0.87084,
+      "y": -0.47052,
+      "longitude": 69.92160501158357,
+      "latitude": -26.90634266987816,
+      "sigmaDegrees": 0.16,
+      "before": "spots/tan-edge/before.png",
+      "rim": "spots/tan-edge/before.png",
+      "after": "spots/tan-edge/before.png",
+      "center": [
+        47.65599999999989,
+        47.83200000000011
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 110644,
+          "halfMaximumPixels": 289,
+          "centroidErrorDevicePx": 0.746
+        },
+        "rim": {
+          "redExcessSum": 110644,
+          "halfMaximumPixels": 289,
+          "centroidErrorDevicePx": 0.746
+        },
+        "after": {
+          "redExcessSum": 110644,
+          "halfMaximumPixels": 289,
+          "centroidErrorDevicePx": 0.746
+        },
+        "pixelsIdentical": true
+      }
+    },
+    {
+      "id": "stg-edge",
+      "title": "STG Edge",
+      "description": "Synthetic source at the selected projected position.",
+      "projection": "STG",
+      "x": -0.87084,
+      "y": -0.47052,
+      "longitude": 117.38882125890773,
+      "latitude": -25.628916076137067,
+      "sigmaDegrees": 0.16,
+      "before": "spots/stg-edge/before.png",
+      "rim": "spots/stg-edge/before.png",
+      "after": "spots/stg-edge/before.png",
+      "center": [
+        47.65600000000026,
+        47.83199999999965
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 36502,
+          "halfMaximumPixels": 107,
+          "centroidErrorDevicePx": 0.118
+        },
+        "rim": {
+          "redExcessSum": 36502,
+          "halfMaximumPixels": 107,
+          "centroidErrorDevicePx": 0.118
+        },
+        "after": {
+          "redExcessSum": 36502,
+          "halfMaximumPixels": 107,
+          "centroidErrorDevicePx": 0.118
+        },
+        "pixelsIdentical": true
+      }
+    }
+  ],
+  "protocol": {
+    "cpu": "Apple M5 Pro",
+    "batches": 24,
+    "warmupBatches": 3,
+    "switchesPerBatch": 32,
+    "drawBatches": 18,
+    "drawsPerBatch": 16,
+    "drawWarmupBatchesPerRound": 2,
+    "timerQueryAvailable": false,
+    "clockTickMs": 1
+  },
+  "timing": {
+    "AIT": {
+      "from": "STG",
+      "before": {
+        "drawMedianMs": 0.625,
+        "drawQ1Ms": 0.4375,
+        "drawQ3Ms": 0.8125,
+        "medianMs": 0.34375,
+        "q1Ms": 0.3125,
+        "q3Ms": 0.34375
+      },
+      "rim": {
+        "drawMedianMs": 0.4375,
+        "drawQ1Ms": 0.4375,
+        "drawQ3Ms": 0.5625,
+        "medianMs": 0.375,
+        "q1Ms": 0.34375,
+        "q3Ms": 0.390625
+      },
+      "after": {
+        "drawMedianMs": 0.4375,
+        "drawQ1Ms": 0.4375,
+        "drawQ3Ms": 0.5625,
+        "medianMs": 0.15625,
+        "q1Ms": 0.109375,
+        "q3Ms": 0.203125
+      }
+    },
+    "MOL": {
+      "from": "STG",
+      "before": {
+        "drawMedianMs": 0.4375,
+        "drawQ1Ms": 0.4375,
+        "drawQ3Ms": 0.625,
+        "medianMs": 0.5,
+        "q1Ms": 0.46875,
+        "q3Ms": 0.59375
+      },
+      "rim": {
+        "drawMedianMs": 0.53125,
+        "drawQ1Ms": 0.4375,
+        "drawQ3Ms": 0.75,
+        "medianMs": 0.53125,
+        "q1Ms": 0.46875,
+        "q3Ms": 0.5625
+      },
+      "after": {
+        "drawMedianMs": 0.625,
+        "drawQ1Ms": 0.4375,
+        "drawQ3Ms": 0.8125,
+        "medianMs": 0.28125,
+        "q1Ms": 0.234375,
+        "q3Ms": 0.28125
+      }
+    },
+    "SIN": {
+      "from": "STG",
+      "before": {
+        "drawMedianMs": 0.6875,
+        "drawQ1Ms": 0.5,
+        "drawQ3Ms": 0.8125,
+        "medianMs": 0.28125,
+        "q1Ms": 0.25,
+        "q3Ms": 0.3125
+      },
+      "rim": {
+        "drawMedianMs": 0.625,
+        "drawQ1Ms": 0.5,
+        "drawQ3Ms": 0.8125,
+        "medianMs": 0.28125,
+        "q1Ms": 0.25,
+        "q3Ms": 0.3125
+      },
+      "after": {
+        "drawMedianMs": 0.75,
+        "drawQ1Ms": 0.625,
+        "drawQ3Ms": 0.875,
+        "medianMs": 0.125,
+        "q1Ms": 0.109375,
+        "q3Ms": 0.15625
+      }
+    },
+    "ZEA": {
+      "from": "STG",
+      "before": {
+        "drawMedianMs": 0.75,
+        "drawQ1Ms": 0.5625,
+        "drawQ3Ms": 0.875,
+        "medianMs": 0.3125,
+        "q1Ms": 0.28125,
+        "q3Ms": 0.34375
+      },
+      "rim": {
+        "drawMedianMs": 0.8125,
+        "drawQ1Ms": 0.6875,
+        "drawQ3Ms": 0.9375,
+        "medianMs": 0.34375,
+        "q1Ms": 0.28125,
+        "q3Ms": 0.34375
+      },
+      "after": {
+        "drawMedianMs": 0.625,
+        "drawQ1Ms": 0.5625,
+        "drawQ3Ms": 0.8125,
+        "medianMs": 0.125,
+        "q1Ms": 0.109375,
+        "q3Ms": 0.15625
+      }
+    },
+    "MER": {
+      "from": "STG",
+      "before": {
+        "drawMedianMs": 0.625,
+        "drawQ1Ms": 0.5625,
+        "drawQ3Ms": 0.8125,
+        "medianMs": 0.71875,
+        "q1Ms": 0.671875,
+        "q3Ms": 0.78125
+      },
+      "rim": {
+        "drawMedianMs": 0.71875,
+        "drawQ1Ms": 0.625,
+        "drawQ3Ms": 0.9375,
+        "medianMs": 0.75,
+        "q1Ms": 0.703125,
+        "q3Ms": 0.8125
+      },
+      "after": {
+        "drawMedianMs": 0.875,
+        "drawQ1Ms": 0.6875,
+        "drawQ3Ms": 1,
+        "medianMs": 0.71875,
+        "q1Ms": 0.578125,
+        "q3Ms": 0.921875
+      }
+    },
+    "TAN": {
+      "from": "STG",
+      "before": {
+        "drawMedianMs": 0.59375,
+        "drawQ1Ms": 0.5,
+        "drawQ3Ms": 0.75,
+        "medianMs": 0.34375,
+        "q1Ms": 0.3125,
+        "q3Ms": 0.34375
+      },
+      "rim": {
+        "drawMedianMs": 0.75,
+        "drawQ1Ms": 0.5,
+        "drawQ3Ms": 1.0625,
+        "medianMs": 0.34375,
+        "q1Ms": 0.3125,
+        "q3Ms": 0.375
+      },
+      "after": {
+        "drawMedianMs": 0.6875,
+        "drawQ1Ms": 0.625,
+        "drawQ3Ms": 0.9375,
+        "medianMs": 0.3125,
+        "q1Ms": 0.3125,
+        "q3Ms": 0.359375
+      }
+    },
+    "STG": {
+      "from": "TAN",
+      "before": {
+        "drawMedianMs": 0.75,
+        "drawQ1Ms": 0.625,
+        "drawQ3Ms": 1.125,
+        "medianMs": 0.34375,
+        "q1Ms": 0.3125,
+        "q3Ms": 0.375
+      },
+      "rim": {
+        "drawMedianMs": 0.96875,
+        "drawQ1Ms": 0.8125,
+        "drawQ3Ms": 1,
+        "medianMs": 0.359375,
+        "q1Ms": 0.3125,
+        "q3Ms": 0.390625
+      },
+      "after": {
+        "drawMedianMs": 0.96875,
+        "drawQ1Ms": 0.6875,
+        "drawQ3Ms": 1.125,
+        "medianMs": 0.3125,
+        "q1Ms": 0.28125,
+        "q3Ms": 0.3125
+      }
+    }
+  }
+}

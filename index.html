@@ -7,9 +7,16 @@
   <meta name="description" content="Reproducible visual checks for the Aladin Lite sky viewer.">
   <link rel="icon" href="./assets/brand-C5bU0NBR.svg" type="image/svg+xml">
   <title>Aladin Lite Checks</title>
-  <script type="module" crossorigin src="./assets/index-BVU_5-KI.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/captures-DV5ZeW3B.js">
-  <link rel="stylesheet" crossorigin href="./assets/captures-ocEfi8Vq.css">
+  <script type="module" crossorigin src="./assets/index-BjhuJHxK.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/site-B25PLkhv.js">
+  <link rel="modulepreload" crossorigin href="./assets/recording-CWwJuYY6.js">
+  <link rel="modulepreload" crossorigin href="./assets/recording-CNFEAONB.js">
+  <link rel="modulepreload" crossorigin href="./assets/recording-C3TqvdGh.js">
+  <link rel="modulepreload" crossorigin href="./assets/captures-BEofaKjL.js">
+  <link rel="modulepreload" crossorigin href="./assets/overview-data-DHyB_hoD.js">
+  <link rel="modulepreload" crossorigin href="./assets/cost-B0YTfIP6.js">
+  <link rel="stylesheet" crossorigin href="./assets/site-B75lIUde.css">
+  <link rel="stylesheet" crossorigin href="./assets/cost-BjFbaeZk.css">
 </head>
 <body>
   <header class="site-header">
@@ -24,20 +31,81 @@
     </div>
   </header>
   <main class="shell home">
-    <p class="eyebrow"><span class="status-point"></span> Reproducible rendering checks</p>
-    <h1>Aladin Lite Checks</h1>
-    <a class="feature" href="./checks/hips-rim/">
-      <div class="feature-copy">
-        <p class="eyebrow">Hammer–Aitoff</p>
-        <h2>HiPS distortion at the rim</h2>
-        <p>See how the rim fix changes a compact source in Aladin Lite, then follow the error around the sky.</p>
-        <span class="feature-cta">Open the check <span aria-hidden="true">→</span></span>
+    <div class="home-heading">
+      <div>
+        <p class="eyebrow"><span class="status-point"></span> Reproducible rendering checks</p>
+        <h1>Aladin Lite Checks</h1>
       </div>
-      <div class="feature-preview" id="feature-preview" hidden>
-        <div><img id="preview-before" alt=""><span>Before</span></div>
-        <div><img id="preview-after" alt=""><span>With fix</span></div>
+      <a href="#cost">Accuracy and cost ↓</a>
+    </div>
+
+    <a class="feature" href="./checks/projection-mesh/?case=polar-south">
+      <div class="feature-copy">
+        <p class="eyebrow">7 projections · WebKit</p>
+        <h2>HiPS at the poles and rim</h2>
+        <p>A source near the south pole drifts farther off target with the AIT-only fix. A new mesh brings it back.</p>
+        <span class="feature-cta">Inspect the sky <span aria-hidden="true">→</span></span>
+      </div>
+      <div class="triptych" id="mesh-preview" hidden>
+        <p>South polar source · centroid offset <small>Dashed box = expected position</small></p>
+        <div><span>Before</span><img alt=""><strong></strong></div>
+        <div><span>AIT rim only</span><img alt=""><strong></strong></div>
+        <div><span>New mesh</span><img alt=""><strong></strong></div>
       </div>
     </a>
+    <p class="tradeoff"><span id="tradeoff">Compare geometry, memory and timings across all seven projections.</span> <a href="./checks/projection-mesh/#poles">Check polar coverage →</a></p>
+
+    <div class="more-checks">
+      <a class="feature" href="./checks/hips-rim/">
+        <div class="feature-copy">
+          <p class="eyebrow">Hammer–Aitoff</p>
+          <h2>HiPS distortion at the rim</h2>
+          <p>The original AIT-only fix keeps the same triangles.</p>
+          <span class="feature-cta">Inspect the streak <span aria-hidden="true">→</span></span>
+        </div>
+        <div class="feature-preview" id="feature-preview" hidden>
+          <div><img id="preview-before" alt=""><span>Before</span></div>
+          <div><img id="preview-after" alt=""><span>With fix</span></div>
+        </div>
+      </a>
+
+      <a class="feature" href="./checks/tile-fallback/">
+        <div class="feature-copy">
+          <p class="eyebrow">Tile loading · #444</p>
+          <h2>HiPS without Allsky</h2>
+          <p>Twelve tiles load, yet the sky is blank at full width.</p>
+          <span class="feature-cta">Compare three builds <span aria-hidden="true">→</span></span>
+        </div>
+        <div class="feature-preview" id="tile-preview" hidden>
+          <div><img alt=""><span>Before</span></div>
+          <div><img alt=""><span>With fix</span></div>
+        </div>
+      </a>
+
+      <a class="feature" href="./checks/spectral-labels/">
+        <div class="feature-copy">
+          <p class="eyebrow">HiPS3D proposal · #408</p>
+          <h2>One peak, three labels</h2>
+          <p>The frequency shifts when the spectrum window moves.</p>
+          <span class="feature-cta">Inspect the labels <span aria-hidden="true">→</span></span>
+        </div>
+        <div id="spectral-preview" hidden></div>
+      </a>
+
+      <a class="feature" href="./checks/trimmed-cube/">
+        <div class="feature-copy">
+          <p class="eyebrow">HiPS3D · #446</p>
+          <h2>Missing pixels or a stored −1?</h2>
+          <p>A negative value belongs inside this trimmed FITS tile.</p>
+          <span class="feature-cta">Inspect the pixels <span aria-hidden="true">→</span></span>
+        </div>
+        <div class="feature-preview" id="trim-preview" hidden>
+          <div><img alt=""><span>Before</span></div>
+          <div><img alt=""><span>With fix</span></div>
+        </div>
+      </a>
+    </div>
+    <section id="cost" aria-label="Accuracy and cost">Loading the measurements…</section>
   </main>
   <footer class="shell site-footer"><span>Aladin Lite Checks</span><a href="https://github.com/cds-astro/aladin-lite">Aladin Lite upstream <span aria-hidden="true">↗</span></a></footer>
 </body>

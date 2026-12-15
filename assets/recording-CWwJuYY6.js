@@ -1,0 +1,1 @@
+async function e(e){let t=await fetch(new URL(`manifest.json`,e));if(!t.ok)throw Error(`Could not read cube samples`);let n=await t.json();if(![n.revisions.before,n.revisions.after].every(e=>/^[a-f0-9]{40}$/.test(e)))throw Error(`Invalid revision`);for(let{x:e,y:t}of n.probes)if(!(e>=0&&e<n.width&&t>=0&&t<n.height))throw Error(`Invalid probe`);return n}export{e as t};

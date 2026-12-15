@@ -1,0 +1,214 @@
+{
+  "browser": {
+    "engine": "WebKit",
+    "version": "27.2",
+    "cssViewport": [
+      960,
+      540
+    ],
+    "devicePixelRatio": 1
+  },
+  "revisions": {
+    "before": "ed7a7895be3a907858aa78fc871682c1b5e013e3",
+    "after": "985a615def2fb5619e724e7bef483a3ee1e5f659",
+    "develop": "7cf8b0f0d31903c5328c44121fef901f45b1f234"
+  },
+  "tileWidth": 64,
+  "palette": [
+    [
+      91,
+      190,
+      224
+    ],
+    [
+      125,
+      146,
+      238
+    ],
+    [
+      177,
+      124,
+      236
+    ],
+    [
+      233,
+      117,
+      166
+    ],
+    [
+      252,
+      171,
+      89
+    ],
+    [
+      73,
+      180,
+      158
+    ],
+    [
+      227,
+      97,
+      103
+    ],
+    [
+      245,
+      206,
+      97
+    ],
+    [
+      71,
+      116,
+      202
+    ],
+    [
+      47,
+      156,
+      184
+    ],
+    [
+      144,
+      187,
+      86
+    ],
+    [
+      196,
+      117,
+      107
+    ]
+  ],
+  "target": "45 -1",
+  "cases": [
+    {
+      "id": "wide",
+      "projection": "AIT",
+      "fovDegrees": 360,
+      "title": "Whole sky",
+      "before": {
+        "image": "wide/before.png",
+        "tilesLoaded": 12,
+        "baseTilesLoaded": 12,
+        "allskyLoaded": 0,
+        "allskyRequests": 1,
+        "probe": [
+          71,
+          116,
+          202,
+          255
+        ],
+        "centerPixel": [
+          60,
+          60,
+          60
+        ],
+        "filledPercent": 0,
+        "cellsSeen": 0
+      },
+      "after": {
+        "image": "wide/after.png",
+        "tilesLoaded": 12,
+        "baseTilesLoaded": 12,
+        "allskyLoaded": 0,
+        "allskyRequests": 1,
+        "probe": [
+          71,
+          116,
+          202,
+          255
+        ],
+        "centerPixel": [
+          71,
+          116,
+          202
+        ],
+        "filledPercent": 69.81,
+        "cellsSeen": 12
+      },
+      "develop": {
+        "image": "wide/develop.png",
+        "tilesLoaded": 12,
+        "baseTilesLoaded": 12,
+        "allskyLoaded": 0,
+        "allskyRequests": 1,
+        "probe": [
+          71,
+          116,
+          202,
+          255
+        ],
+        "centerPixel": [
+          60,
+          60,
+          60
+        ],
+        "filledPercent": 0,
+        "cellsSeen": 0
+      }
+    },
+    {
+      "id": "zoom",
+      "projection": "AIT",
+      "fovDegrees": 5,
+      "title": "Zoomed control",
+      "before": {
+        "image": "zoom/before.png",
+        "tilesLoaded": 23,
+        "baseTilesLoaded": 12,
+        "allskyLoaded": 0,
+        "allskyRequests": 1,
+        "probe": [
+          71,
+          116,
+          202,
+          255
+        ],
+        "centerPixel": [
+          71,
+          116,
+          202
+        ],
+        "filledPercent": 99.68,
+        "cellsSeen": 4
+      },
+      "after": {
+        "image": "zoom/after.png",
+        "tilesLoaded": 23,
+        "baseTilesLoaded": 12,
+        "allskyLoaded": 0,
+        "allskyRequests": 1,
+        "probe": [
+          71,
+          116,
+          202,
+          255
+        ],
+        "centerPixel": [
+          71,
+          116,
+          202
+        ],
+        "filledPercent": 99.68,
+        "cellsSeen": 4
+      },
+      "develop": {
+        "image": "zoom/develop.png",
+        "tilesLoaded": 11,
+        "baseTilesLoaded": 0,
+        "allskyLoaded": 0,
+        "allskyRequests": 1,
+        "probe": [
+          71,
+          116,
+          202,
+          255
+        ],
+        "centerPixel": [
+          71,
+          116,
+          202
+        ],
+        "filledPercent": 99.68,
+        "cellsSeen": 4
+      }
+    }
+  ]
+}
