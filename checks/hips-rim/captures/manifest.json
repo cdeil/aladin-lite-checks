@@ -1,0 +1,306 @@
+{
+  "browser": {
+    "engine": "WebKit",
+    "version": "27.2",
+    "cssViewport": [
+      1600,
+      950
+    ],
+    "devicePixelRatio": 2
+  },
+  "revisions": {
+    "before": "7cf8b0f0d31903c5328c44121fef901f45b1f234",
+    "after": "25642c0cca0e20561df994888c55955b0188ca2c"
+  },
+  "mesh": {
+    "AIT": {
+      "vertices": 13844,
+      "triangles": 6668,
+      "changedDirections": 538,
+      "drawn": {
+        "before": true,
+        "after": true
+      }
+    },
+    "TAN": {
+      "vertices": 16384,
+      "triangles": 8192,
+      "changedDirections": 0,
+      "drawn": {
+        "before": true,
+        "after": true
+      }
+    },
+    "STG": {
+      "vertices": 16384,
+      "triangles": 8192,
+      "changedDirections": 0,
+      "drawn": {
+        "before": true,
+        "after": true
+      }
+    },
+    "SIN": {
+      "vertices": 13844,
+      "triangles": 6668,
+      "changedDirections": 0,
+      "drawn": {
+        "before": true,
+        "after": true
+      }
+    },
+    "ZEA": {
+      "vertices": 13844,
+      "triangles": 6668,
+      "changedDirections": 0,
+      "drawn": {
+        "before": true,
+        "after": true
+      }
+    },
+    "MER": {
+      "vertices": 16384,
+      "triangles": 8192,
+      "changedDirections": 0,
+      "drawn": {
+        "before": true,
+        "after": true
+      }
+    },
+    "MOL": {
+      "vertices": 13844,
+      "triangles": 6668,
+      "changedDirections": 0,
+      "drawn": {
+        "before": true,
+        "after": true
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "rim-north-east",
+      "title": "Northeast rim",
+      "description": "An off-center streak near the northern rim.",
+      "projection": "AIT",
+      "x": -0.8748,
+      "y": 0.4582,
+      "longitude": 176.79463812295467,
+      "latitude": 27.635293741743784,
+      "sigmaDegrees": 0.16,
+      "before": "spots/rim-north-east/before.png",
+      "after": "spots/rim-north-east/after.png",
+      "center": [
+        48.320000000000135,
+        48.44000000000017
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 13273,
+          "halfMaximumPixels": 42,
+          "centroidErrorDevicePx": 6.752
+        },
+        "after": {
+          "redExcessSum": 3958,
+          "halfMaximumPixels": 11,
+          "centroidErrorDevicePx": 0.182
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "rim-north-west",
+      "title": "Northwest rim",
+      "description": "A spot very close to the rim.",
+      "projection": "AIT",
+      "x": 0.87585,
+      "y": 0.4698,
+      "longitude": 181.58316842576087,
+      "latitude": 28.206529350081237,
+      "sigmaDegrees": 0.16,
+      "before": "spots/rim-north-west/before.png",
+      "after": "spots/rim-north-west/after.png",
+      "center": [
+        48.36000000000058,
+        48.15999999999974
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 176,
+          "halfMaximumPixels": 0,
+          "centroidErrorDevicePx": 0.989
+        },
+        "after": {
+          "redExcessSum": 3957,
+          "halfMaximumPixels": 12,
+          "centroidErrorDevicePx": 0.029
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "rim-south-east",
+      "title": "Southeast rim",
+      "description": "A faintly displaced spot near the southern rim.",
+      "projection": "AIT",
+      "x": -0.87084,
+      "y": -0.47052,
+      "longitude": 177.36257529317706,
+      "latitude": -28.376268087349388,
+      "sigmaDegrees": 0.16,
+      "before": "spots/rim-south-east/before.png",
+      "after": "spots/rim-south-east/after.png",
+      "center": [
+        47.65599999999921,
+        48.41600000000017
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 9509,
+          "halfMaximumPixels": 28,
+          "centroidErrorDevicePx": 7.138
+        },
+        "after": {
+          "redExcessSum": 3840,
+          "halfMaximumPixels": 11,
+          "centroidErrorDevicePx": 0.376
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "rim-south-west",
+      "title": "Southwest rim",
+      "description": "The southern rim spot reflected in longitude.",
+      "projection": "AIT",
+      "x": 0.87084,
+      "y": -0.47052,
+      "longitude": 182.63742470682294,
+      "latitude": -28.376268087349388,
+      "sigmaDegrees": 0.16,
+      "before": "spots/rim-south-west/before.png",
+      "after": "spots/rim-south-west/after.png",
+      "center": [
+        48.34400000000096,
+        48.41600000000017
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 9546,
+          "halfMaximumPixels": 28,
+          "centroidErrorDevicePx": 7.122
+        },
+        "after": {
+          "redExcessSum": 3877,
+          "halfMaximumPixels": 11,
+          "centroidErrorDevicePx": 0.423
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "control",
+      "title": "Interior control",
+      "description": "An interior spot away from the corrected vertices.",
+      "projection": "AIT",
+      "x": -0.95225,
+      "y": 0.2018,
+      "longitude": 173.84814976187585,
+      "latitude": 11.948310355797075,
+      "sigmaDegrees": 0.16,
+      "before": "spots/control/before.png",
+      "after": "spots/control/after.png",
+      "center": [
+        48.399999999999224,
+        47.559999999999945
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 3920,
+          "halfMaximumPixels": 12,
+          "centroidErrorDevicePx": 0.387
+        },
+        "after": {
+          "redExcessSum": 3920,
+          "halfMaximumPixels": 12,
+          "centroidErrorDevicePx": 0.387
+        },
+        "pixelsIdentical": true
+      }
+    },
+    {
+      "id": "polar-south",
+      "title": "South polar cap",
+      "description": "A compact spot in a polar triangle with larger local direction error.",
+      "projection": "AIT",
+      "x": -0.0184,
+      "y": -0.986875,
+      "longitude": 71.80946733522289,
+      "latitude": -88.17900399579817,
+      "sigmaDegrees": 0.12,
+      "before": "spots/polar-south/before.png",
+      "after": "spots/polar-south/after.png",
+      "center": [
+        47.559999999999036,
+        48.49999999999977
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 2459,
+          "halfMaximumPixels": 8,
+          "centroidErrorDevicePx": 9.834
+        },
+        "after": {
+          "redExcessSum": 1591,
+          "halfMaximumPixels": 4,
+          "centroidErrorDevicePx": 18.738
+        },
+        "pixelsIdentical": false
+      }
+    },
+    {
+      "id": "polar-north",
+      "title": "North polar cap",
+      "description": "The polar spot reflected in latitude.",
+      "projection": "AIT",
+      "x": -0.0184,
+      "y": 0.986875,
+      "longitude": 71.80946733522289,
+      "latitude": 88.17900399579817,
+      "sigmaDegrees": 0.12,
+      "before": "spots/polar-north/before.png",
+      "after": "spots/polar-north/after.png",
+      "center": [
+        47.559999999999036,
+        47.500000000000426
+      ],
+      "width": 96,
+      "height": 96,
+      "pixelMetrics": {
+        "before": {
+          "redExcessSum": 3363,
+          "halfMaximumPixels": 11,
+          "centroidErrorDevicePx": 5.734
+        },
+        "after": {
+          "redExcessSum": 4467,
+          "halfMaximumPixels": 14,
+          "centroidErrorDevicePx": 13.458
+        },
+        "pixelsIdentical": false
+      }
+    }
+  ]
+}
