@@ -1,20 +1,75 @@
-import { DEFAULT_CASE, fetchCases } from '../checks/hips-rim/captures.ts';
+import {fetchCube} from '../checks/trimmed-cube/recording.ts';
+import {fetchSpectra} from '../checks/spectral-labels/recording.ts';
+import {fetchTiles} from '../checks/tile-fallback/recording.ts';
+import {DEFAULT_CASE, fetchCases} from '../checks/hips-rim/captures.ts';
+import {fetchReport, renderCost} from '../checks/projection-mesh/cost.ts';
 
-const folder = new URL('./checks/hips-rim/captures/', document.baseURI);
-try {
-  const cases = await fetchCases(folder);
-  const selected = cases.find(({id}) => id === DEFAULT_CASE) ?? cases[0];
-  const before = document.querySelector<HTMLImageElement>('#preview-before');
-  const after = document.querySelector<HTMLImageElement>('#preview-after');
-  const preview = document.querySelector<HTMLElement>('#feature-preview');
-  if (before && after && preview) {
-    before.src = new URL(selected.before, folder).href;
-    after.src = new URL(selected.after, folder).href;
-    before.alt = 'Synthetic source stretched into a streak';
-    after.alt = 'The same source rendered as a compact spot';
-    await Promise.all([before.decode(), after.decode()]);
-    preview.hidden = false;
-  }
-} catch {
-  // The check remains available if a preview image cannot be loaded.
+async function display(id: string, folder: URL, images: string[], offsets?: (number | null)[]) {
+  const panel = document.getElementById(id)!;
+  await Promise.all([...panel.querySelectorAll('img')].map(async (image,index) => {
+    image.src = new URL(images[index], folder).href;
+    const value = offsets?.[index];
+    if (value != null) image.parentElement!.querySelector('strong')!.textContent = `${value.toFixed(1)} px`;
+    await image.decode();
+  }));
+  panel.hidden = false;
 }
+
+const root = new URL('./checks/', document.baseURI);
+const mesh = new URL('projection-mesh/', root);
+const rim = new URL('hips-rim/captures/', root);
+
+// A fragment jump can happen while all the images are still hidden. Restore
+// the target after layout settles, unless the reader has already taken over.
+const jump = new AbortController();
+if (location.hash === '#cost') {
+  for (const event of ['pointerdown','wheel','touchstart','keydown']) {
+    window.addEventListener(event, () => jump.abort(), {passive:true, signal:jump.signal});
+  }
+} else jump.abort();
+
+// Each preview can fail independently without hiding links to the checks.
+const original = fetchCases(rim).then(cases => {
+  const selected = cases.find(({id}) => id === DEFAULT_CASE) ?? cases[0];
+  return display('feature-preview', rim, [selected.before, selected.after]);
+});
+
+const reportPreview = fetchReport(mesh).then(report => {
+  renderCost(report, mesh);
+  const {before,after} = report.recording.mesh.AIT;
+  const kib = (row: typeof before) => ((row.vertexBytes + row.indexBytes) / 1024).toFixed(1);
+  document.getElementById('tradeoff')!.textContent =
+    `AIT uses ${before.triangles.toLocaleString('en')} → ${after.triangles.toLocaleString('en')} triangles but ${kib(before)} → ${kib(after)} KiB of WebGL buffers. Switching was faster in this test. Draw times overlap.`;
+  const selected = report.recording.cases.find(({id}) => id === 'polar-south')!;
+  const keys = ['before', 'rim', 'after'] as const;
+  return display('mesh-preview', new URL('captures/', mesh), keys.map(key => selected[key]),
+    keys.map(key => selected.pixelMetrics[key].centroidErrorDevicePx)).catch(() => {});
+}).catch(() => {
+  document.getElementById('cost')!.textContent = 'Could not load the measurements. Reload to try again.';
+});
+
+const tiles = new URL('tile-fallback/captures/', root);
+const tilePreview = fetchTiles(tiles).then(recording => {
+  const wide = recording.cases.find(item => item.id === 'wide')!;
+  return display('tile-preview', tiles, [wide.before.image, wide.after.image]);
+});
+
+const spectra = new URL('spectral-labels/captures/', root);
+const spectralPreview = fetchSpectra(spectra).then(report => {
+  const panel = document.getElementById('spectral-preview')!;
+  const views = report.cases.filter(row => row.unit === 'frequency');
+  const channels = views.map(row => row.channels.find(item => item.cell === 247)!);
+  const expected = channels[0].expectedHz;
+  panel.innerHTML = '<p>Peak frequency · MHz</p>' + channels.map(row =>
+    `<span style="--width:${100 * row.labelHz / expected}%">${(row.labelHz / 1e6).toFixed(1)}</span>`).join('');
+  panel.hidden = false;
+});
+
+const cube = new URL('trimmed-cube/captures/', root);
+const cubePreview = fetchCube(cube).then(recording =>
+  display('trim-preview',cube,[recording.before,recording.after]));
+
+void Promise.allSettled([original,reportPreview,tilePreview,spectralPreview,cubePreview]).then(() => {
+  if (!jump.signal.aborted && location.hash === '#cost') document.getElementById('cost')!.scrollIntoView();
+  jump.abort();
+});

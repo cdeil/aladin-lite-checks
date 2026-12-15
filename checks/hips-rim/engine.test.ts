@@ -106,7 +106,7 @@ test("published captures agree with each inverse away from projection boundaries
       expect(agreement.checked).toBeGreaterThan(5000);
       expect(agreement.maxDegrees).toBeLessThan(3e-6);
     }
-    expect(mesh.stats.changedTriangles > 0).toBe(code === "AIT");
+    expect(mesh.stats.changedTriangles! > 0).toBe(code === "AIT");
     expect(mesh.stats.newReversals).toBe(0);
     if (code === "AIT") {
       expect(mesh.stats.beforeReversals).toBe(109);

@@ -1,0 +1,125 @@
+    <section class="capture-section" aria-labelledby="capture-title">
+      <div class="section-top">
+        <div>
+          <p class="eyebrow">WebKit captures · synthetic sky</p>
+          <h2 id="capture-title">The same compact source</h2>
+        </div>
+        <div class="capture-top-right"><span class="mode-badge"><span aria-hidden="true"></span> Matched pixel crops</span></div>
+      </div>
+
+      <div class="capture-layout">
+        <div class="shot-pair" id="shot-pair">
+          <figure class="shot before">
+            <figcaption><span class="build-dot"></span> Before <code id="shot-before-rev"></code></figcaption>
+            <div class="shot-viewport"><img id="shot-before" alt=""><span class="shot-reticle" aria-hidden="true"></span></div>
+          </figure>
+          <figure class="shot after">
+            <figcaption><span class="build-dot"></span> With fix <code id="shot-after-rev"></code></figcaption>
+            <div class="shot-viewport"><img id="shot-after" alt=""><span class="shot-reticle" aria-hidden="true"></span></div>
+          </figure>
+        </div>
+
+        <div class="case-panel">
+          <div class="case-head"><p class="eyebrow">Location</p><a id="case-link" class="permalink" href="./" aria-label="Link to this capture">Permalink <span aria-hidden="true">↗</span></a></div>
+          <div class="case-list" id="cases" role="group" aria-label="Capture location"></div>
+          <div class="case-detail" id="case-detail" aria-live="polite">
+            <div class="capture-metric" id="capture-metric" hidden><strong id="centroid-metric"></strong><span>Centroid offset in device pixels</span></div>
+            <strong id="case-location"></strong>
+            <p id="case-description">Loading matched Aladin Lite screenshots…</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="analysis-section" id="inspect" aria-labelledby="maps-title">
+      <div class="section-top">
+        <div>
+          <p class="eyebrow">Mesh measurement</p>
+          <h2 id="maps-title">Direction error across the sky</h2>
+        </div>
+        <p id="projection-status" class="projection-status" aria-live="polite"></p>
+      </div>
+      <div class="projection-tabs" role="group" aria-label="Projection" id="projections"></div>
+      <div class="map-toolbar">
+        <p id="map-hint">Pick a point on either map to inspect the same location in both builds.</p>
+        <div id="map-modes" role="group" aria-label="Map layer" class="segmented">
+          <button type="button" data-layer="error" aria-pressed="true">Error</button>
+          <button type="button" data-layer="difference" aria-pressed="false">Difference</button>
+          <button type="button" data-layer="reversals" aria-pressed="false">Reversals</button>
+          <button type="button" data-layer="coverage" aria-pressed="false" hidden>Coverage</button>
+        </div>
+      </div>
+      <div id="maps" class="map-pair" aria-busy="true">
+        <figure class="map before">
+          <figcaption><span class="build-dot"></span><span id="map-title-before">Before</span><strong id="rms-before">—</strong><small id="metric-before">RMS error</small></figcaption>
+          <div class="map-stage"><canvas id="map-before" tabindex="0" aria-label="Before direction error map" aria-describedby="map-hint keyboard-hint"></canvas><div class="map-overlay" data-map="before" aria-hidden="true"></div></div>
+        </figure>
+        <figure class="map after">
+          <figcaption><span class="build-dot"></span><span id="map-title-after">With fix</span><strong id="rms-after">—</strong><small id="metric-after">RMS error</small></figcaption>
+          <div class="map-stage"><canvas id="map-after" tabindex="0" aria-label="With fix direction error map" aria-describedby="map-hint keyboard-hint"></canvas><div class="map-overlay" data-map="after" aria-hidden="true"></div></div>
+        </figure>
+      </div>
+      <p id="keyboard-hint" class="visually-hidden">Use the arrow keys to move. Hold Shift to move in larger steps.</p>
+      <p class="load-status" id="map-load" role="status">Loading the recorded meshes…</p>
+
+      <div class="map-note-row">
+        <div class="legend">
+          <div class="legend-top"><span id="legend-title">Angular separation</span><span id="legend-unit">Degrees · shared scale</span></div>
+          <div class="legend-ramp" id="legend-ramp"></div>
+          <div class="legend-labels" id="legend-labels" aria-hidden="true"></div>
+        </div>
+        <dl class="map-stats">
+          <div><dt>Improved</dt><dd id="stat-improved">—</dd></div>
+          <div><dt>Higher error</dt><dd id="stat-worse">—</dd></div>
+          <div><dt>Unchanged</dt><dd id="stat-unchanged">—</dd></div>
+        </dl>
+      </div>
+      <p id="coverage-note" class="fineprint"></p>
+
+      <section class="rim-profile" id="rim-profile" aria-labelledby="profile-title" hidden>
+        <div class="section-top">
+          <h3 id="profile-title">Unwrapped rim</h3>
+          <p class="fineprint">The outer 6% of the projected radius, from the edge at the top inward.</p>
+        </div>
+        <div class="rim-layout">
+          <div class="rim-labels" id="rim-labels" aria-hidden="true"><span>Right</span><span>South</span><span>Left</span><span>North</span><span>Right</span></div>
+          <div class="rim-band before">
+            <span id="rim-before-label"><i class="build-dot"></i> Before</span>
+            <div class="rim-canvas"><canvas id="profile-before" tabindex="0" aria-label="Before unwrapped rim"></canvas><i class="rim-marker" hidden></i></div>
+          </div>
+          <div class="rim-band after" id="rim-after-band">
+            <span><i class="build-dot"></i> With fix</span>
+            <div class="rim-canvas"><canvas id="profile-after" tabindex="0" aria-label="With fix unwrapped rim"></canvas><i class="rim-marker" hidden></i></div>
+          </div>
+        </div>
+        <div class="fineprint polar-summary" id="polar-summary" hidden></div>
+      </section>
+
+      <section class="local-section" aria-labelledby="local-title">
+        <div class="section-top">
+          <div><p class="eyebrow">Local inspection</p><h3 id="local-title">Inspect the selected point</h3></div>
+          <div class="segmented" id="zoom-levels" role="group" aria-label="Local inspection magnification">
+            <button type="button" data-zoom="4" aria-pressed="false">4×</button>
+            <button type="button" data-zoom="12" aria-pressed="true">12×</button>
+            <button type="button" data-zoom="32" aria-pressed="false">32×</button>
+          </div>
+        </div>
+        <div class="local-layout">
+          <div class="local-data">
+            <p id="point-coordinates">Select a point on the maps.</p>
+            <dl class="point-values" id="point-values" aria-live="polite">
+              <div><dt>Before</dt><dd id="point-before">—</dd></div>
+              <div><dt>With fix</dt><dd id="point-after">—</dd></div>
+              <div><dt>Change</dt><dd id="point-delta">—</dd></div>
+            </dl>
+            <p class="fineprint" id="pattern-note">A simulated Gaussian source rendered from the sampled sky directions. The three crops share the same center, size and contrast.</p>
+            <p class="fineprint" id="point-context"></p>
+          </div>
+          <div class="pattern-grid" id="patterns">
+            <figure><figcaption>Ideal</figcaption><canvas id="pattern-ideal" aria-label="Ideal simulated source"></canvas></figure>
+            <figure><figcaption>Before</figcaption><canvas id="pattern-before" aria-label="Before simulated source"></canvas></figure>
+            <figure><figcaption>With fix</figcaption><canvas id="pattern-after" aria-label="With fix simulated source"></canvas></figure>
+          </div>
+        </div>
+      </section>
+    </section>

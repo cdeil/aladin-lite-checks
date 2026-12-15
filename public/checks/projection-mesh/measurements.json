@@ -1,0 +1,587 @@
+[
+  {
+    "code": "TAN",
+    "width": 640,
+    "height": 640,
+    "domain": 409600,
+    "common": 409600,
+    "gained": 0,
+    "lost": 0,
+    "worse": 0,
+    "improved": 0,
+    "before": {
+      "rms": 0.0148788,
+      "peak": 0.0884902
+    },
+    "after": {
+      "rms": 0.0148788,
+      "peak": 0.0884902
+    },
+    "beforeReversals": 0,
+    "afterReversals": 0,
+    "bands": null,
+    "sweep": null,
+    "caps": null,
+    "chords": null
+  },
+  {
+    "code": "STG",
+    "width": 640,
+    "height": 640,
+    "domain": 409600,
+    "common": 409600,
+    "gained": 0,
+    "lost": 0,
+    "worse": 0,
+    "improved": 0,
+    "before": {
+      "rms": 0.0138517,
+      "peak": 0.0446224
+    },
+    "after": {
+      "rms": 0.0138517,
+      "peak": 0.0446224
+    },
+    "beforeReversals": 0,
+    "afterReversals": 0,
+    "bands": null,
+    "sweep": null,
+    "caps": null,
+    "chords": null
+  },
+  {
+    "code": "MER",
+    "width": 640,
+    "height": 640,
+    "domain": 409600,
+    "common": 409600,
+    "gained": 0,
+    "lost": 0,
+    "worse": 0,
+    "improved": 6400,
+    "before": {
+      "rms": 0.0789617,
+      "peak": 1.7099069
+    },
+    "after": {
+      "rms": 0.0211959,
+      "peak": 0.0683475
+    },
+    "beforeReversals": 0,
+    "afterReversals": 0,
+    "bands": null,
+    "sweep": null,
+    "caps": null,
+    "chords": null
+  },
+  {
+    "code": "SIN",
+    "width": 640,
+    "height": 640,
+    "domain": 321696,
+    "common": 321624,
+    "gained": 32,
+    "lost": 8,
+    "worse": 130348,
+    "improved": 191276,
+    "before": {
+      "rms": 0.4540961,
+      "peak": 6.9426254
+    },
+    "after": {
+      "rms": 0.0325979,
+      "peak": 0.9190928
+    },
+    "beforeReversals": 119,
+    "afterReversals": 0,
+    "bands": {
+      "center": {
+        "domain": 80452,
+        "common": 80452,
+        "gained": 0,
+        "lost": 0,
+        "worse": 61290,
+        "improved": 19162,
+        "before": {
+          "rms": 0.0042253,
+          "peak": 0.0104166
+        },
+        "after": {
+          "rms": 0.0058924,
+          "peak": 0.0130622
+        }
+      },
+      "rim": {
+        "domain": 37428,
+        "common": 37356,
+        "gained": 32,
+        "lost": 8,
+        "worse": 528,
+        "improved": 36828,
+        "before": {
+          "rms": 1.3287532,
+          "peak": 6.9426254
+        },
+        "after": {
+          "rms": 0.0864377,
+          "peak": 0.9190928
+        }
+      }
+    },
+    "sweep": null,
+    "caps": null,
+    "chords": null
+  },
+  {
+    "code": "ZEA",
+    "width": 640,
+    "height": 640,
+    "domain": 321696,
+    "common": 321624,
+    "gained": 32,
+    "lost": 8,
+    "worse": 115294,
+    "improved": 206330,
+    "before": {
+      "rms": 0.9103163,
+      "peak": 13.8838655
+    },
+    "after": {
+      "rms": 0.0682461,
+      "peak": 1.8391252
+    },
+    "beforeReversals": 131,
+    "afterReversals": 0,
+    "bands": {
+      "center": {
+        "domain": 80452,
+        "common": 80452,
+        "gained": 0,
+        "lost": 0,
+        "worse": 54778,
+        "improved": 25674,
+        "before": {
+          "rms": 0.0154305,
+          "peak": 0.0396048
+        },
+        "after": {
+          "rms": 0.019261,
+          "peak": 0.0456688
+        }
+      },
+      "rim": {
+        "domain": 37428,
+        "common": 37356,
+        "gained": 32,
+        "lost": 8,
+        "worse": 496,
+        "improved": 36860,
+        "before": {
+          "rms": 2.6625691,
+          "peak": 13.8838655
+        },
+        "after": {
+          "rms": 0.1745158,
+          "peak": 1.8391252
+        }
+      }
+    },
+    "sweep": null,
+    "caps": null,
+    "chords": null
+  },
+  {
+    "code": "AIT",
+    "width": 640,
+    "height": 320,
+    "domain": 160864,
+    "common": 160812,
+    "gained": 16,
+    "lost": 4,
+    "worse": 32858,
+    "improved": 127954,
+    "before": {
+      "rms": 0.2091986,
+      "peak": 2.2545009
+    },
+    "after": {
+      "rms": 0.0215153,
+      "peak": 0.0493801
+    },
+    "beforeReversals": 109,
+    "afterReversals": 0,
+    "bands": {
+      "center": {
+        "domain": 40224,
+        "common": 40224,
+        "gained": 0,
+        "lost": 0,
+        "worse": 11790,
+        "improved": 28434,
+        "before": {
+          "rms": 0.0168819,
+          "peak": 0.0468102
+        },
+        "after": {
+          "rms": 0.0137294,
+          "peak": 0.0317385
+        }
+      },
+      "rim": {
+        "domain": 18736,
+        "common": 18684,
+        "gained": 16,
+        "lost": 4,
+        "worse": 1560,
+        "improved": 17124,
+        "before": {
+          "rms": 0.5975064,
+          "peak": 2.2545009
+        },
+        "after": {
+          "rms": 0.0237264,
+          "peak": 0.0493801
+        }
+      }
+    },
+    "sweep": [
+      {
+        "latitude": 85,
+        "north": {
+          "before": 180,
+          "after": 180,
+          "common": 180,
+          "beforeRms": 0.8099839,
+          "afterRms": 0.0153634
+        },
+        "south": {
+          "before": 180,
+          "after": 180,
+          "common": 180,
+          "beforeRms": 0.8099839,
+          "afterRms": 0.0153634
+        }
+      },
+      {
+        "latitude": 88,
+        "north": {
+          "before": 180,
+          "after": 180,
+          "common": 180,
+          "beforeRms": 1.1029979,
+          "afterRms": 0.0138812
+        },
+        "south": {
+          "before": 180,
+          "after": 180,
+          "common": 180,
+          "beforeRms": 1.0909605,
+          "afterRms": 0.0138812
+        }
+      },
+      {
+        "latitude": 89,
+        "north": {
+          "before": 180,
+          "after": 180,
+          "common": 180,
+          "beforeRms": 1.0567203,
+          "afterRms": 0.0131064
+        },
+        "south": {
+          "before": 180,
+          "after": 180,
+          "common": 180,
+          "beforeRms": 1.0141071,
+          "afterRms": 0.0131064
+        }
+      },
+      {
+        "latitude": 89.5,
+        "north": {
+          "before": 180,
+          "after": 180,
+          "common": 180,
+          "beforeRms": 1.0597096,
+          "afterRms": 0.0142377
+        },
+        "south": {
+          "before": 180,
+          "after": 180,
+          "common": 180,
+          "beforeRms": 1.0375045,
+          "afterRms": 0.0142377
+        }
+      },
+      {
+        "latitude": 89.9,
+        "north": {
+          "before": 180,
+          "after": 178,
+          "common": 178,
+          "beforeRms": 1.1182461,
+          "afterRms": 0.0100473
+        },
+        "south": {
+          "before": 180,
+          "after": 178,
+          "common": 178,
+          "beforeRms": 1.1138232,
+          "afterRms": 0.0100473
+        }
+      },
+      {
+        "latitude": 89.99,
+        "north": {
+          "before": 180,
+          "after": 178,
+          "common": 178,
+          "beforeRms": 1.1379476,
+          "afterRms": 0.0031673
+        },
+        "south": {
+          "before": 180,
+          "after": 178,
+          "common": 178,
+          "beforeRms": 1.1375089,
+          "afterRms": 0.0031673
+        }
+      }
+    ],
+    "caps": {
+      "north": {
+        "domain": 312,
+        "common": 312,
+        "gained": 0,
+        "lost": 0,
+        "worse": 0,
+        "improved": 312,
+        "before": {
+          "rms": 0.9858093,
+          "peak": 2.2095245
+        },
+        "after": {
+          "rms": 0.0142275,
+          "peak": 0.0313658
+        }
+      },
+      "south": {
+        "domain": 312,
+        "common": 312,
+        "gained": 0,
+        "lost": 0,
+        "worse": 0,
+        "improved": 312,
+        "before": {
+          "rms": 0.9784632,
+          "peak": 2.2095245
+        },
+        "after": {
+          "rms": 0.0142275,
+          "peak": 0.0313658
+        }
+      }
+    },
+    "chords": {
+      "edges": 224,
+      "maxDevicePx": 0.1601497
+    }
+  },
+  {
+    "code": "MOL",
+    "width": 640,
+    "height": 320,
+    "domain": 160864,
+    "common": 160812,
+    "gained": 16,
+    "lost": 4,
+    "worse": 36513,
+    "improved": 124299,
+    "before": {
+      "rms": 0.2175748,
+      "peak": 3.5211393
+    },
+    "after": {
+      "rms": 0.0208962,
+      "peak": 0.0437959
+    },
+    "beforeReversals": 110,
+    "afterReversals": 0,
+    "bands": {
+      "center": {
+        "domain": 40224,
+        "common": 40224,
+        "gained": 0,
+        "lost": 0,
+        "worse": 13410,
+        "improved": 26814,
+        "before": {
+          "rms": 0.0180674,
+          "peak": 0.0531316
+        },
+        "after": {
+          "rms": 0.015141,
+          "peak": 0.0362432
+        }
+      },
+      "rim": {
+        "domain": 18736,
+        "common": 18684,
+        "gained": 16,
+        "lost": 4,
+        "worse": 1665,
+        "improved": 17019,
+        "before": {
+          "rms": 0.6226046,
+          "peak": 3.5211393
+        },
+        "after": {
+          "rms": 0.0222837,
+          "peak": 0.0437959
+        }
+      }
+    },
+    "sweep": [
+      {
+        "latitude": 85,
+        "north": {
+          "before": 180,
+          "after": 180,
+          "common": 180,
+          "beforeRms": 0.8297863,
+          "afterRms": 0.0124012
+        },
+        "south": {
+          "before": 180,
+          "after": 180,
+          "common": 180,
+          "beforeRms": 0.7606075,
+          "afterRms": 0.0124012
+        }
+      },
+      {
+        "latitude": 88,
+        "north": {
+          "before": 178,
+          "after": 178,
+          "common": 178,
+          "beforeRms": 2.1591602,
+          "afterRms": 0.0290332
+        },
+        "south": {
+          "before": 178,
+          "after": 178,
+          "common": 178,
+          "beforeRms": 2.1564696,
+          "afterRms": 0.0290332
+        }
+      },
+      {
+        "latitude": 89,
+        "north": {
+          "before": 176,
+          "after": 180,
+          "common": 176,
+          "beforeRms": 2.6374662,
+          "afterRms": 0.0019234
+        },
+        "south": {
+          "before": 176,
+          "after": 180,
+          "common": 176,
+          "beforeRms": 2.6347329,
+          "afterRms": 0.0019234
+        }
+      },
+      {
+        "latitude": 89.5,
+        "north": {
+          "before": 170,
+          "after": 178,
+          "common": 170,
+          "beforeRms": 2.7157312,
+          "afterRms": 0.0110323
+        },
+        "south": {
+          "before": 170,
+          "after": 178,
+          "common": 170,
+          "beforeRms": 2.7134389,
+          "afterRms": 0.0110323
+        }
+      },
+      {
+        "latitude": 89.9,
+        "north": {
+          "before": 180,
+          "after": 174,
+          "common": 174,
+          "beforeRms": 2.7364506,
+          "afterRms": 0.0071251
+        },
+        "south": {
+          "before": 180,
+          "after": 174,
+          "common": 174,
+          "beforeRms": 2.7363008,
+          "afterRms": 0.0071251
+        }
+      },
+      {
+        "latitude": 89.99,
+        "north": {
+          "before": 180,
+          "after": 42,
+          "common": 42,
+          "beforeRms": 2.7911148,
+          "afterRms": 0.0093271
+        },
+        "south": {
+          "before": 180,
+          "after": 42,
+          "common": 42,
+          "beforeRms": 2.7911156,
+          "afterRms": 0.0094735
+        }
+      }
+    ],
+    "caps": {
+      "north": {
+        "domain": 250,
+        "common": 248,
+        "gained": 2,
+        "lost": 0,
+        "worse": 0,
+        "improved": 248,
+        "before": {
+          "rms": 1.7242833,
+          "peak": 3.5211393
+        },
+        "after": {
+          "rms": 0.0220981,
+          "peak": 0.0437959
+        }
+      },
+      "south": {
+        "domain": 250,
+        "common": 248,
+        "gained": 2,
+        "lost": 0,
+        "worse": 0,
+        "improved": 248,
+        "before": {
+          "rms": 1.6110696,
+          "peak": 3.5211393
+        },
+        "after": {
+          "rms": 0.0220981,
+          "peak": 0.0437959
+        }
+      }
+    },
+    "chords": {
+      "edges": 224,
+      "maxDevicePx": 0.1601497
+    }
+  }
+]

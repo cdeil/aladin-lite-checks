@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1017">
+  <meta name="description" content="Compare source positions, angular error, coverage, buffer sizes and timings across seven Aladin Lite projections.">
+  <link rel="icon" href="../../assets/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../hips-rim/rim.css">
+  <link rel="stylesheet" href="./mesh.css">
+  <title>HiPS at the poles and rim · Aladin Lite Checks</title>
+</head>
+<body>
+  <!-- check-header -->
+
+  <main class="shell" id="main">
+    <div class="check-heading">
+      <p class="eyebrow"><span class="status-point"></span> HiPS rendering <span class="slash">/</span> 7 projections</p>
+      <h1>HiPS at the poles and rim</h1>
+      <p class="lede">A mesh that follows the rim reduces direction error in five projections. See where a source lands and which parts of the sky the mesh misses.</p>
+      <div class="revisions">
+        <span id="versions"></span>
+        <a href="#poles">Polar coverage ↓</a>
+        <a href="#cost">Accuracy and cost ↓</a>
+      </div>
+    </div>
+
+    <div id="viewer"><p role="status">Loading the recorded comparison…</p></div>
+    <dl id="quick" class="quick"></dl>
+
+    <section class="pole-sweep" id="poles">
+      <div class="section-top">
+        <div>
+          <p class="eyebrow">Near the tip of the ellipse</p>
+          <h2>Polar coverage</h2>
+        </div>
+      </div>
+      <p class="fineprint">The mesh joins rim vertices with straight lines. Slivers of sky can fall outside those edges, especially close to a pole. Each row samples 180 longitudes per hemisphere. RMS uses only the positions covered by both builds.</p>
+      <div class="arcs"></div>
+    </section>
+
+    <section id="cost" aria-label="Accuracy and cost"></section>
+
+    <section class="method" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">How this was checked</h2>
+      <div>
+        <p>WebKit rendered Gaussian sources on a synthetic HiPS sky. Each bracket marks the expected position. The centroid measures the whole visible source in a crop.</p>
+        <p>The maps compare individual rays interpolated from recorded WebGL triangles with an analytic inverse projection. Each mesh has its own triangles. The coverage layer distinguishes missing samples from low error.</p>
+        <p>The new mesh shares vertices along strips in AIT, MOL, SIN and ZEA. The MER correction samples the same parallel across the seam. TAN and STG serve as unchanged controls.</p>
+        <a class="text-link" href="https://github.com/cdeil/aladin-lite-checks/blob/main/checks/projection-mesh/method.md">Read the full method <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="../hips-rim/">Earlier AIT-only comparison →</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- check-footer -->
+  <script type="module" src="./page.ts"></script>
+</body>
+</html>

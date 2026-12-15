@@ -73,7 +73,7 @@ def ait_spots():
         }
 
 
-def render(root):
+def render(root, spots):
     tile_dir = root / "Norder3" / "Dir0"
     tile_dir.mkdir(parents=True, exist_ok=True)
     (root / "properties").write_text(
@@ -82,7 +82,6 @@ def render(root):
         "hips_order = 3\nhips_order_min = 3\nhips_tile_width = 64\n"
         "hips_tile_format = png\nhips_frame = equatorial\n"
     )
-    spots = list(ait_spots())
     (root / "spots.json").write_text(json.dumps(spots, indent=2) + "\n")
     directions = [(vector(math.radians(s["longitude"]), math.radians(s["latitude"])),
                    math.radians(s["sigmaDegrees"])) for s in spots]
@@ -121,7 +120,51 @@ def render(root):
     make_png(root / "Norder3" / "Allsky.png", COLUMNS * WIDTH, ROWS * WIDTH, atlas)
 
 
+def other_spots(code):
+    # The same clip-space location samples different sky positions in each projection.
+    # Test the Mercator seam separately. Its right endpoint is half-open.
+    x, y = (-0.87084, -0.47052)
+    if code == "MER":
+        x, y = (0.984, 0.125)
+    points = [("edge", "Edge", x, y, 0.16)]
+    if code == "MOL":
+        points.extend([
+            ("north", "North polar cap", -0.0184, 0.986875, 0.12),
+            ("south", "South polar cap", -0.0184, -0.986875, 0.12),
+        ])
+    for key, title, x, y, sigma in points:
+        r = math.hypot(x, y)
+        if code == "MOL":
+            theta = math.asin(y)
+            lon = -math.pi * x / math.cos(theta)
+            lat = math.asin((2 * theta + math.sin(2 * theta)) / math.pi)
+        elif code == "MER":
+            lon = -math.pi * x
+            lat = math.asin(math.tanh(math.pi * y))
+        else:
+            angle = {
+                "TAN": math.atan(math.pi * r),
+                "STG": 2 * math.atan(math.pi * r / 2),
+                "SIN": math.asin(r),
+                "ZEA": 2 * math.asin(r),
+            }[code]
+            lon = math.atan2(-x * math.sin(angle) / r, math.cos(angle))
+            lat = math.asin(y * math.sin(angle) / r)
+        yield {
+            "id": f"{code.lower()}-{key}", "title": f"{code} {title}",
+            "description": "Synthetic source at the selected projected position.",
+            "projection": code, "x": x, "y": y,
+            "longitude": math.degrees(lon) % 360, "latitude": math.degrees(lat),
+            "sigmaDegrees": sigma,
+        }
+
+
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("directory", type=Path)
-    render(cli.parse_args().directory)
+    cli.add_argument("--all-projections", action="store_true")
+    args = cli.parse_args()
+    render(args.directory, list(ait_spots()))
+    if args.all_projections:
+        for projection in ["MOL", "TAN", "STG", "SIN", "ZEA", "MER"]:
+            render(args.directory.parent / projection, list(other_spots(projection)))

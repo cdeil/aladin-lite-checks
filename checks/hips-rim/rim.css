@@ -146,9 +146,13 @@ h1 { margin: 7px 0 10px; font-size: clamp(2.55rem, 5.3vw, 4.65rem); line-height:
 .polar-summary .text-link { font-size: inherit; white-space: nowrap; }
 .rim-profile h3 { font-size: 1.03rem; font-weight: 650; letter-spacing: -.018em; }
 .rim-layout { --rim-label-width: 83px; background: var(--inset); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; padding: 8px; }
-.rim-labels { display: flex; justify-content: space-between; gap: 5px; padding-left: var(--rim-label-width); padding-bottom: 4px; color: var(--quiet); font: .67rem var(--mono); white-space: nowrap; }
-.rim-labels span:nth-child(2) { transform: translateX(-6px); }
-.rim-labels span:nth-child(4) { transform: translateX(6px); }
+.rim-labels { position: relative; margin-left: var(--rim-label-width); height: 1.65em; color: var(--quiet); font: .67rem var(--mono); white-space: nowrap; }
+.rim-labels span { position: absolute; transform: translateX(-50%); }
+.rim-labels span:first-child { left: 0; transform: none; }
+.rim-labels span:nth-child(2) { left: 25%; }
+.rim-labels span:nth-child(3) { left: 50%; }
+.rim-labels span:nth-child(4) { left: 75%; }
+.rim-labels span:last-child { right: 0; transform: none; }
 .rim-band { display: grid; grid-template-columns: var(--rim-label-width) minmax(0, 1fr); align-items: center; }
 .rim-band + .rim-band { margin-top: 5px; }
 .rim-band > span { display: flex; align-items: center; gap: 5px; font-size: .73rem; color: var(--muted); }

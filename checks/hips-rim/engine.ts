@@ -1,5 +1,9 @@
 export const PROJECTIONS = ["TAN", "STG", "MER", "SIN", "ZEA", "AIT", "MOL"] as const;
 export type ProjectionCode = typeof PROJECTIONS[number];
+export const projectionNames: Record<ProjectionCode, string> = {
+  AIT: 'Hammer–Aitoff', TAN: 'Gnomonic', STG: 'Stereographic', MER: 'Mercator',
+  SIN: 'Orthographic', ZEA: 'Lambert equal-area', MOL: 'Mollweide',
+};
 export type ClipRect = Readonly<{left: number; right: number; bottom: number; top: number}>;
 export const FULL_DOMAIN: ClipRect = {left: -1, right: 1, bottom: -1, top: 1};
 export const REVERSAL_CUTOFF = -1e-9;
@@ -8,21 +12,22 @@ type Ray = [number, number, number];
 type Color = [number, number, number, number];
 export type ErrorStats = {rms: number; median: number; p95: number; max: number};
 export type MeshStats = {
-  vertices: number; triangles: number; changedTriangles: number;
-  beforeReversals: number; afterReversals: number; newReversals: number;
+  vertices: number; triangles: number; afterVertices: number; afterTriangles: number;
+  changedTriangles: number | null;
+  beforeReversals: number; afterReversals: number; newReversals: number | null;
 };
 export type RasterStats = {
-  total: number; covered: number;
+  total: number; domain: number; covered: number; gained: number; lost: number;
   before: ErrorStats; after: ErrorStats;
   improved: number; worse: number; unchanged: number;
-  beforeReversals: number; afterReversals: number; changedTriangles: number;
+  beforeReversals: number; afterReversals: number; changedTriangles: number | null;
 };
 export type Lookup = {
-  x: number; y: number; triangle: number;
+  x: number; y: number; triangle: number; afterTriangle: number;
   before: number; after: number; beforeRatio: number; afterRatio: number;
 };
 export type PaintMode = "before" | "after" | "difference" | "before-reversals" | "after-reversals"
-  | "before-pattern" | "after-pattern" | "ideal-pattern";
+  | "coverage" | "before-pattern" | "after-pattern" | "ideal-pattern";
 export type Pattern = {x: number; y: number; sigmaDegrees: number};
 export type PaintOptions = {maxDegrees?: number; pattern?: Pattern};
 
@@ -112,7 +117,7 @@ function radiansBetween(left: Ray, right: Ray): number {
 type Triangle = {
   id: number; a: number; b: number; c: number;
   x: number; y: number; uX: number; uY: number; vX: number; vY: number;
-  beforeRatio: number; afterRatio: number; changed: boolean;
+  ratio: number;
 };
 
 function determinant(mesh: Float32Array, a: number, b: number, c: number): number {
@@ -145,58 +150,40 @@ function littleEndian<T extends Float32Array | Uint16Array>(
   return result;
 }
 
-export class MeshPair {
-  readonly stats: MeshStats;
-  readonly #triangles: Triangle[] = [];
-  readonly #bins = Array.from({length: BINS * BINS}, () => [] as Triangle[]);
+type Hit = {triangle: Triangle; error: number};
 
-  constructor(
-    readonly code: ProjectionCode,
-    private readonly before: Float32Array,
-    private readonly after: Float32Array,
-    indices: Uint16Array,
-  ) {
-    if (before.length < 15 || before.length !== after.length || before.length % 5 !== 0
-      || indices.length < 3 || indices.length % 3 !== 0) {
+class IndexedMesh {
+  readonly triangles: Triangle[] = [];
+  readonly #bins = Array.from({length: BINS * BINS}, () => [] as Triangle[]);
+  readonly reversals: number = 0;
+
+  constructor(code: ProjectionCode, readonly vertices: Float32Array, indices: Uint16Array) {
+    if (vertices.length < 15 || vertices.length % 5 !== 0 || indices.length < 3 || indices.length % 3 !== 0) {
       throw new Error(`Invalid ${code} mesh dimensions`);
     }
-
-    for (let i = 0; i < before.length; i += 5) {
-      if (!Number.isFinite(before[i]) || !Number.isFinite(before[i + 1])
-        || before[i] !== after[i] || before[i + 1] !== after[i + 1]) {
-        throw new Error(`Mismatched ${code} clip geometry at vertex ${i / 5}`);
+    for (let i = 0; i < vertices.length; i += 5) {
+      if (!Number.isFinite(vertices[i]) || !Number.isFinite(vertices[i + 1])) {
+        throw new Error(`Invalid ${code} clip position at vertex ${i / 5}`);
       }
-      for (const mesh of [before, after]) {
-        const length = Math.hypot(mesh[i + 2]!, mesh[i + 3]!, mesh[i + 4]!);
-        if (!Number.isFinite(length) || Math.abs(length - 1) > 1e-4) {
-          throw new Error(`Invalid ${code} ray at vertex ${i / 5}`);
-        }
+      const length = Math.hypot(vertices[i + 2]!, vertices[i + 3]!, vertices[i + 4]!);
+      if (!Number.isFinite(length) || Math.abs(length - 1) > 1e-4) {
+        throw new Error(`Invalid ${code} ray at vertex ${i / 5}`);
       }
     }
 
-    this.stats = {vertices: before.length / 5, triangles: indices.length / 3,
-      changedTriangles: 0, beforeReversals: 0, afterReversals: 0, newReversals: 0};
     for (let id = 0; id < indices.length / 3; id++) {
       const a = indices[3 * id]! * 5, b = indices[3 * id + 1]! * 5, c = indices[3 * id + 2]! * 5;
-      if (Math.max(a, b, c) >= before.length) throw new Error(`Invalid index in triangle ${id}`);
-      const x = before[a]!, y = before[a + 1]!;
-      const bx = before[b]!, by = before[b + 1]!, cx = before[c]!, cy = before[c + 1]!;
+      if (Math.max(a, b, c) >= vertices.length) throw new Error(`Invalid index in triangle ${id}`);
+      const x = vertices[a]!, y = vertices[a + 1]!;
+      const bx = vertices[b]!, by = vertices[b + 1]!, cx = vertices[c]!, cy = vertices[c + 1]!;
       const cross = (bx - x) * (cy - y) - (cx - x) * (by - y);
       if (Math.abs(cross) <= MIN_CROSS) continue;
-      const beforeRatio = -determinant(before, a, b, c) / (4 * cross);
-      const afterRatio = -determinant(after, a, b, c) / (4 * cross);
-      const changed = [a, b, c].some(i => [2, 3, 4].some(d => before[i + d] !== after[i + d]));
+      const ratio = -determinant(vertices, a, b, c) / (4 * cross);
       const triangle: Triangle = {id, a, b, c, x, y,
         uX: (cy - y) / cross, uY: (x - cx) / cross,
-        vX: (y - by) / cross, vY: (bx - x) / cross, beforeRatio, afterRatio, changed};
-      this.#triangles[id] = triangle;
-      if (changed) this.stats.changedTriangles++;
-      if (beforeRatio < REVERSAL_CUTOFF) this.stats.beforeReversals++;
-      if (afterRatio < REVERSAL_CUTOFF) {
-        this.stats.afterReversals++;
-        if (beforeRatio >= REVERSAL_CUTOFF) this.stats.newReversals++;
-      }
-
+        vX: (y - by) / cross, vY: (bx - x) / cross, ratio};
+      this.triangles[id] = triangle;
+      if (ratio < REVERSAL_CUTOFF) this.reversals++;
       const left = this.#bin(Math.min(x, bx, cx) - INSIDE_TOLERANCE);
       const right = this.#bin(Math.max(x, bx, cx) + INSIDE_TOLERANCE);
       const bottom = this.#bin(Math.min(y, by, cy) - INSIDE_TOLERANCE);
@@ -205,6 +192,72 @@ export class MeshPair {
         for (let col = left; col <= right; col++) this.#bins[row * BINS + col]!.push(triangle);
       }
     }
+  }
+
+  #bin(value: number): number {
+    return clamp(Math.floor((value + 1) * (BINS / 2)), 0, BINS - 1);
+  }
+
+  sample(x: number, y: number, ideal: Ray): Hit | null {
+    const candidates = this.#bins[this.#bin(y) * BINS + this.#bin(x)]!;
+    for (const triangle of candidates) {
+      const dx = x - triangle.x, dy = y - triangle.y;
+      const u = triangle.uX * dx + triangle.uY * dy;
+      const v = triangle.vX * dx + triangle.vY * dy;
+      if (u < -INSIDE_TOLERANCE || v < -INSIDE_TOLERANCE || u + v > 1 + INSIDE_TOLERANCE) continue;
+      const ray = interpolation(this.vertices, triangle, u, v);
+      return ray ? {triangle, error: radiansBetween(ray, ideal) * RAD_TO_DEG} : null;
+    }
+    return null;
+  }
+
+  ray(x: number, y: number, id: number): Ray | null {
+    const triangle = this.triangles[id]!;
+    const dx = x - triangle.x, dy = y - triangle.y;
+    const u = triangle.uX * dx + triangle.uY * dy;
+    const v = triangle.vX * dx + triangle.vY * dy;
+    return interpolation(this.vertices, triangle, u, v);
+  }
+}
+
+export class MeshPair {
+  readonly stats: MeshStats;
+  readonly #before: IndexedMesh;
+  readonly #after: IndexedMesh;
+  readonly #changed = new Set<number>();
+
+  constructor(
+    readonly code: ProjectionCode, before: Float32Array, after: Float32Array,
+    indices: Uint16Array, afterIndices?: Uint16Array,
+  ) {
+    this.#before = new IndexedMesh(code, before, indices);
+    this.#after = new IndexedMesh(code, after, afterIndices ?? indices);
+    this.stats = {vertices: before.length / 5, triangles: indices.length / 3,
+      afterVertices: after.length / 5, afterTriangles: (afterIndices ?? indices).length / 3,
+      beforeReversals: this.#before.reversals, afterReversals: this.#after.reversals,
+      changedTriangles: null, newReversals: null};
+
+    // The original rim check asserts a common topology. With separate index
+    // buffers only the two sampled positions correspond, never triangle IDs.
+    if (afterIndices) return;
+    if (before.length !== after.length) throw new Error(`Mismatched ${code} vertex counts`);
+    for (let i = 0; i < before.length; i += 5) {
+      if (before[i] !== after[i] || before[i + 1] !== after[i + 1]) {
+        throw new Error(`Mismatched ${code} clip geometry at vertex ${i / 5}`);
+      }
+    }
+    this.stats.newReversals = 0;
+    for (const triangle of this.#before.triangles) {
+      if (!triangle) continue;
+      const {id, a, b, c, ratio} = triangle;
+      if ([a, b, c].some(i => [2, 3, 4].some(d => before[i + d] !== after[i + d]))) {
+        this.#changed.add(id);
+      }
+      if (ratio >= REVERSAL_CUTOFF && this.#after.triangles[id]!.ratio < REVERSAL_CUTOFF) {
+        this.stats.newReversals++;
+      }
+    }
+    this.stats.changedTriangles = this.#changed.size;
   }
 
   static async load(code: ProjectionCode, baseUrl = "./captures/"): Promise<MeshPair> {
@@ -220,38 +273,35 @@ export class MeshPair {
     return MeshPair.fromBuffers(code, before, after, indices);
   }
 
-  static fromBuffers(code: ProjectionCode, before: ArrayBuffer, after: ArrayBuffer, indices: ArrayBuffer): MeshPair {
+  static fromBuffers(
+    code: ProjectionCode, before: ArrayBuffer, after: ArrayBuffer, indices: ArrayBuffer,
+    afterIndices?: ArrayBuffer,
+  ): MeshPair {
     const vertices = (buffer: ArrayBuffer, name: string) => littleEndian(buffer, 4, name,
       n => new Float32Array(n), (view, offset) => view.getFloat32(offset, true));
+    const elements = (buffer: ArrayBuffer) => littleEndian(buffer, 2, "indices.u16",
+      n => new Uint16Array(n), (view, offset) => view.getUint16(offset, true));
     return new MeshPair(code, vertices(before, "before.f32"), vertices(after, "after.f32"),
-      littleEndian(indices, 2, "indices.u16", n => new Uint16Array(n),
-        (view, offset) => view.getUint16(offset, true)));
+      elements(indices), afterIndices ? elements(afterIndices) : undefined);
   }
 
-  #bin(value: number): number {
-    return clamp(Math.floor((value + 1) * (BINS / 2)), 0, BINS - 1);
+  /** A null return means outside the analytic domain. Each mesh can have
+   * independent gaps inside it. Comparisons only use common coverage. */
+  sample(x: number, y: number) {
+    const ideal = analyticRay(this.code, x, y);
+    if (!ideal) return null;
+    const before = this.#before.sample(x, y, ideal);
+    const after = this.#after.sample(x, y, ideal);
+    return {before, after};
   }
 
   lookup(x: number, y: number): Lookup | null {
-    const ideal = analyticRay(this.code, x, y);
-    if (!ideal) return null;
-    const candidates = this.#bins[this.#bin(y) * BINS + this.#bin(x)]!;
-    for (const triangle of candidates) {
-      const dx = x - triangle.x, dy = y - triangle.y;
-      const u = triangle.uX * dx + triangle.uY * dy;
-      const v = triangle.vX * dx + triangle.vY * dy;
-      if (u < -INSIDE_TOLERANCE || v < -INSIDE_TOLERANCE || u + v > 1 + INSIDE_TOLERANCE) continue;
-      const first = interpolation(this.before, triangle, u, v);
-      if (!first) return null;
-      const before = radiansBetween(first, ideal) * RAD_TO_DEG;
-      const {id, beforeRatio, afterRatio} = triangle;
-      if (!triangle.changed) return {x, y, triangle: id, before, after: before, beforeRatio, afterRatio};
-      const next = interpolation(this.after, triangle, u, v);
-      if (!next) return null;
-      return {x, y, triangle: id, before, after: radiansBetween(next, ideal) * RAD_TO_DEG,
-        beforeRatio, afterRatio};
-    }
-    return null;
+    const result = this.sample(x, y);
+    if (!result?.before || !result.after) return null;
+    const {before, after} = result;
+    return {x, y, triangle: before.triangle.id, afterTriangle: after.triangle.id,
+      before: before.error, after: after.error, beforeRatio: before.triangle.ratio,
+      afterRatio: after.triangle.ratio};
   }
 
   rasterize(rect: ClipRect, width: number, height: number): Raster {
@@ -266,11 +316,8 @@ export class MeshPair {
     if (mode === "ideal-pattern") {
       ray = analyticRay(this.code, x, y);
     } else {
-      const triangle = this.#triangles[id]!;
-      const dx = x - triangle.x, dy = y - triangle.y;
-      const u = triangle.uX * dx + triangle.uY * dy;
-      const v = triangle.vX * dx + triangle.vY * dy;
-      ray = interpolation(mode === "before-pattern" ? this.before : this.after, triangle, u, v);
+      const mesh = mode === "before-pattern" ? this.#before : this.#after;
+      ray = mesh.ray(x, y, id);
     }
     if (!ray) return 0;
     const distance = radiansBetween(ray, center) / sigmaRadians;
@@ -278,7 +325,7 @@ export class MeshPair {
   }
 
   triangleChanged(id: number): boolean {
-    return this.#triangles[id]!.changed;
+    return this.#changed.has(id);
   }
 }
 
@@ -349,9 +396,11 @@ export class Raster {
   readonly #before: Float64Array;
   readonly #after: Float64Array;
   readonly #triangles: Int32Array;
+  readonly #afterTriangles: Int32Array;
   readonly #reversed: Uint8Array;
   readonly #statsBase: Omit<RasterStats, "before" | "after">;
   #stats: RasterStats | undefined;
+  readonly examples: Partial<Record<"lost" | "gained", {x: number; y: number}>> = {};
 
   constructor(
     private readonly mesh: MeshPair, readonly rect: ClipRect,
@@ -367,12 +416,14 @@ export class Raster {
     const total = width * height;
     this.#before = new Float64Array(total);
     this.#after = new Float64Array(total);
-    this.#triangles = new Int32Array(total).fill(-1);
+    // -2 is outside the analytic domain. -1 is an uncovered center within it.
+    this.#triangles = new Int32Array(total).fill(-2);
+    this.#afterTriangles = new Int32Array(total).fill(-2);
     this.#reversed = new Uint8Array(total);
     const changed = new Set<number>();
     const beforeReversals = new Set<number>();
     const afterReversals = new Set<number>();
-    let covered = 0, improved = 0, worse = 0;
+    let domain = 0, covered = 0, gained = 0, lost = 0, improved = 0, worse = 0;
     const dx = (right - left) / width;
     const dy = (top - bottom) / height;
     for (let row = 0; row < height; row++) {
@@ -382,26 +433,48 @@ export class Raster {
         const colCenter = col + 0.5;
         let x = left + colCenter * dx, y = mapY;
         if (clipTransform) [x, y] = clipTransform(colCenter / width, rowCenter / height);
-        const sample = mesh.lookup(x, y);
+        const sample = mesh.sample(x, y);
         if (!sample) continue;
+        domain++;
         const i = row * width + col;
-        const {before, after, triangle, beforeRatio, afterRatio} = sample;
+        const {before, after} = sample;
+        this.#triangles[i] = before?.triangle.id ?? -1;
+        this.#afterTriangles[i] = after?.triangle.id ?? -1;
+        if (before) {
+          this.#before[i] = before.error;
+          if (before.triangle.ratio < REVERSAL_CUTOFF) {
+            beforeReversals.add(before.triangle.id);
+            this.#reversed[i] |= 1;
+          }
+        }
+        if (after) {
+          this.#after[i] = after.error;
+          if (after.triangle.ratio < REVERSAL_CUTOFF) {
+            afterReversals.add(after.triangle.id);
+            this.#reversed[i] |= 2;
+          }
+        }
+        if (!before || !after) {
+          if (before) {
+            lost++;
+            this.examples.lost ??= {x,y};
+          }
+          if (after) {
+            gained++;
+            this.examples.gained ??= {x,y};
+          }
+          continue;
+        }
         covered++;
-        this.#before[i] = before;
-        this.#after[i] = after;
-        this.#triangles[i] = triangle;
-        if (after < before) improved++;
-        if (after > before) worse++;
-        if (mesh.triangleChanged(triangle)) changed.add(triangle);
-        if (beforeRatio < REVERSAL_CUTOFF) beforeReversals.add(triangle);
-        if (afterRatio < REVERSAL_CUTOFF) afterReversals.add(triangle);
-        this.#reversed[i] = Number(beforeRatio < REVERSAL_CUTOFF)
-          + 2 * Number(afterRatio < REVERSAL_CUTOFF);
+        if (after.error < before.error) improved++;
+        if (after.error > before.error) worse++;
+        if (mesh.triangleChanged(before.triangle.id)) changed.add(before.triangle.id);
       }
     }
-    this.#statsBase = {total, covered, improved, worse, unchanged: covered - improved - worse,
-      changedTriangles: changed.size, beforeReversals: beforeReversals.size,
-      afterReversals: afterReversals.size};
+    this.#statsBase = {total, domain, covered, gained, lost, improved, worse,
+      unchanged: covered - improved - worse,
+      changedTriangles: mesh.stats.changedTriangles === null ? null : changed.size,
+      beforeReversals: beforeReversals.size, afterReversals: afterReversals.size};
   }
 
   get stats(): RasterStats {
@@ -410,7 +483,7 @@ export class Raster {
       const after = new Float64Array(this.#statsBase.covered);
       let offset = 0;
       for (let i = 0; i < this.#triangles.length; i++) {
-        if (this.#triangles[i] === -1) continue;
+        if (this.#triangles[i]! < 0 || this.#afterTriangles[i]! < 0) continue;
         before[offset] = this.#before[i]!;
         after[offset] = this.#after[i]!;
         offset++;
@@ -448,8 +521,15 @@ export class Raster {
     const dx = (this.rect.right - this.rect.left) / this.width;
     const dy = (this.rect.top - this.rect.bottom) / this.height;
     for (let i = 0; i < this.#triangles.length; i++) {
-      const id = this.#triangles[i]!;
-      if (id === -1) continue;
+      const old = this.#triangles[i]!, next = this.#afterTriangles[i]!;
+      if (old === -2) continue;
+      if (mode === "coverage") {
+        const color = old < 0 ? (next < 0 ? REVERSED : BETTER) : (next < 0 ? WORSE : ZERO);
+        image.data.set(color, i * 4);
+        continue;
+      }
+      const id = mode.startsWith("after") ? next : old;
+      if (mode !== "ideal-pattern" && (id < 0 || (mode === "difference" && next < 0))) continue;
       let unit: number;
       switch (mode) {
         case "before": unit = this.#before[i]! / maxDegrees; break;

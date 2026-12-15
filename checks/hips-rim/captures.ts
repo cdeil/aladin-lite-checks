@@ -1,8 +1,9 @@
+import type {ProjectionCode} from './engine.ts';
 export type CaptureCase = {
   id: string;
   title: string;
   description: string;
-  projection: 'AIT';
+  projection: ProjectionCode;
   x: number;
   y: number;
   longitude: number;

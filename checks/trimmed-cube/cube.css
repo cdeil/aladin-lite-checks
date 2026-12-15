@@ -1,0 +1,21 @@
+.check-heading h1 { font-size: clamp(2rem,4.7vw,3.8rem); }
+.capture-section .section-top { align-items: center; }
+.shot-pair { max-width: 1000px; margin: 16px auto 30px; }
+.capture-section .shot figcaption a { margin-left: auto; font-size: .73rem; color: var(--muted); }
+.capture-section .shot figcaption a:hover, .capture-section .shot figcaption a:hover code { color: var(--accent); }
+.screenshot { display: block; position: relative; cursor: zoom-in; }
+.screenshot img { display: block; width: 100%; height: auto; }
+.screenshot span { position: absolute; top: var(--y); left: var(--x); transform: translate(-50%,-50%); width: clamp(10px,4%,20px); aspect-ratio: 1; border: 2px solid #ffc787; border-radius: 50%; box-shadow: 0 0 0 1px #172431; }
+.sample { display: flex; justify-content: center; align-items: center; gap: 7px; padding: 11px 3px; font: .84rem var(--mono); white-space: nowrap; }
+.sample span { width: 1em; height: 1em; border-radius: 2px; border: 1px solid #ffffff55; }
+@media (max-width: 670px) {
+  .capture-section .section-top { flex-direction: column; align-items: flex-start; }
+  .segmented button { min-height: 34px; }
+}
+@media (max-width: 475px) {
+  .sample { font-size: .67rem; gap: 5px; }
+  .capture-section .shot figcaption a code { display: inline; }
+}
+@media (max-width: 350px) {
+  .sample { font-size: .61rem; }
+}

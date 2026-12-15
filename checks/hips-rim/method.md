@@ -5,7 +5,7 @@ Aladin Lite revisions and the browser. Each projection has two little-endian
 vertex buffers with five 32-bit floats per record, `[x, y, X, Y, Z]`, and a common
 unsigned 16-bit index buffer. The first pair is the screen mesh position in
 Aladin's normalized clip coordinates. The last three components are the stored sky
-direction before camera rotation. The engine requires identical clip vertices in
+direction before camera rotation. This check requires identical clip vertices in
 both captures and uses the same triangle and sample position for each comparison.
 
 ## Analytic inverse

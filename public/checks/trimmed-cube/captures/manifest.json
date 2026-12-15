@@ -1,0 +1,86 @@
+{
+  "browser": {
+    "engine": "WebKit",
+    "version": "27.2",
+    "cssViewport": [
+      720,
+      720
+    ],
+    "devicePixelRatio": 1
+  },
+  "revisions": {
+    "before": "7cf8b0f0d31903c5328c44121fef901f45b1f234",
+    "after": "c13366aaf2df78a853bc2f0d64adf69198dab396"
+  },
+  "width": 720,
+  "height": 720,
+  "trim": [
+    12,
+    12,
+    2
+  ],
+  "naxis": [
+    40,
+    40,
+    2
+  ],
+  "cuts": [
+    -5,
+    1
+  ],
+  "probes": [
+    {
+      "id": "negative",
+      "value": -1,
+      "d": 0,
+      "x": 360,
+      "y": 360,
+      "before": [
+        60,
+        60,
+        60
+      ],
+      "after": [
+        169,
+        169,
+        169
+      ]
+    },
+    {
+      "id": "positive",
+      "value": 1,
+      "d": 14,
+      "x": 206,
+      "y": 357,
+      "before": [
+        254,
+        254,
+        254
+      ],
+      "after": [
+        254,
+        254,
+        254
+      ]
+    },
+    {
+      "id": "margin",
+      "value": null,
+      "d": 26,
+      "x": 75,
+      "y": 349,
+      "before": [
+        60,
+        60,
+        60
+      ],
+      "after": [
+        60,
+        60,
+        60
+      ]
+    }
+  ],
+  "before": "before.png",
+  "after": "after.png"
+}

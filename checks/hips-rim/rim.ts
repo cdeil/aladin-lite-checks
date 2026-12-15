@@ -4,6 +4,7 @@ type Point = {x: number; y: number};
 type RimRaster = ReturnType<typeof rasterizeRim>;
 
 const outerBandRadius = 0.94;
+const coverageBandRadius = 0.9995;
 const start = 0.25;
 
 function wrap(fraction: number) {
@@ -12,6 +13,7 @@ function wrap(fraction: number) {
 
 export class RimView {
   #source: RimRaster | undefined;
+  #minRadius = outerBandRadius;
   #mesh: MeshPair | undefined;
   readonly #before: HTMLCanvasElement;
   readonly #after: HTMLCanvasElement;
@@ -55,17 +57,25 @@ export class RimView {
   }
 
   show(mesh: MeshPair, before: PaintMode, after: PaintMode | undefined, maxDegrees: number) {
-    if (this.#mesh !== mesh) {
+    const coverage = before === 'coverage';
+    const minRadius = coverage ? coverageBandRadius : outerBandRadius;
+    if (this.#mesh !== mesh || minRadius !== this.#minRadius) {
       this.#mesh = mesh;
-      this.#source = rasterizeRim(mesh, {minRadius: outerBandRadius});
+      this.#minRadius = minRadius;
+      this.#source = rasterizeRim(mesh, {minRadius});
+      this.section.classList.toggle('coverage',coverage);
+      const depth = coverage ? '0.05%' : '6%';
+      this.section.querySelector<HTMLElement>('.section-top .fineprint')!.textContent =
+        `The outer ${depth} of the projected radius, from the edge at the top inward.`;
     }
     const source = this.#source!;
     const items = [[this.#before, before], [this.#after, after]] as const;
     this.section.hidden = false;
     this.section.querySelector<HTMLElement>('#rim-after-band')!.hidden = after === undefined;
     this.section.querySelector<HTMLElement>('#rim-before-label')!.lastChild!.textContent =
-      before === 'difference' ? ' Change' : ' Before';
-    this.#before.setAttribute('aria-label', before === 'difference' ? 'Signed change across the unwrapped rim' : 'Before unwrapped rim');
+      before === 'difference' ? ' Change' : before === 'coverage' ? ' Coverage' : ' Before';
+    this.#before.setAttribute('aria-label', before === 'difference' ? 'Signed change across the unwrapped rim' :
+      before === 'coverage' ? 'Coverage across the unwrapped rim' : 'Before unwrapped rim');
     for (const [canvas, mode] of items) {
       if (!mode) continue;
       const image = source.raster.paint(mode, {maxDegrees});
@@ -81,7 +91,7 @@ export class RimView {
   point(location: Point) {
     const radius = Math.hypot(location.x, location.y);
     const u = wrap(Math.atan2(location.x, location.y) / (Math.PI * 2) - start);
-    const v = (1 - radius) / (1 - outerBandRadius);
+    const v = (1 - radius) / (1 - this.#minRadius);
     for (const marker of this.#markers) {
       marker.hidden = v < 0 || v > 1;
       marker.style.left = `${u * 100}%`;

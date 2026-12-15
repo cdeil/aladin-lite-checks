@@ -1,0 +1,47 @@
+.check-heading h1 { font-size: clamp(2.1rem, 5vw, 3.8rem); }
+.builds { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; margin-block: 15px 32px; }
+#finding { max-width: none; font-size: .91rem; }
+.shot img { display: block; width: 100%; height: auto; }
+.shot .full { display: block; border-block: 1px solid var(--line); cursor: zoom-in; }
+.capture-section .shot figcaption a { margin-left: auto; color: var(--quiet); font-size: .72rem; }
+.capture-section .shot figcaption a:hover, .capture-section .shot figcaption a:hover code { color: var(--accent); }
+
+.shot .primary { display: flex; padding: 10px 12px; align-items: baseline; justify-content: space-between; gap: 7px; }
+.shot dt { color: var(--muted); font-size: .82rem; }
+.shot dd { font: 650 1.27rem var(--mono); color: var(--after); }
+.shot.before dd { color: var(--before); }
+#readings { width: 100%; margin-bottom: 30px; table-layout: fixed; border-spacing: 0; }
+#readings th, #readings td { padding: 8px; text-align: center; }
+#readings tbody th, #readings td { border-top: 1px solid var(--line); }
+#readings th { font-size: .82rem; font-weight: 500; color: var(--muted); }
+#readings th:first-child { text-align: left; }
+#readings td { font: .85rem var(--mono); }
+.swatch { display: inline-block; vertical-align: middle; margin-right: 5px; width: .9em; height: .9em; border: 1px solid #fff3; border-radius: 2px; }
+@media (max-width: 910px) {
+  .builds { gap: 8px; margin-bottom: 18px; }
+  .shot dd { font-size: 1rem; }
+  .capture-section .section-top { align-items: flex-start; flex-direction: column; }
+  #views button { min-height: 34px; }
+}
+@media (max-width: 730px) {
+  .shot .primary { flex-direction: column; padding: 8px 6px; gap: 4px; align-items: center; }
+  .capture-section .shot figcaption { flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .capture-section .shot figcaption a { width: 100%; text-align: center; font-size: .65rem; }
+  .capture-section .shot figcaption code { display: inline; }
+  #readings td, #readings th { padding: 8px 4px; font-size: .73rem; }
+}
+@media (max-width: 540px) {
+  .builds { gap: 5px; }
+  .capture-section .shot figcaption { font-size: .68rem; }
+  .shot .build-dot { display: none; }
+  .shot dt { font-size: .65rem; }
+  .shot dd { font-size: .88rem; }
+  #readings td, #readings th { padding: 7px 3px; font-size: .66rem; }
+  #readings td { line-height: 1.4; }
+  #readings th:first-child { width: 28%; }
+}
+@media (max-width: 390px) {
+  #views button { font-size: .7rem; padding-inline: 5px; }
+  #readings th, #readings td { font-size: .61rem; }
+  .capture-section .shot figcaption { padding-inline: 2px; }
+}

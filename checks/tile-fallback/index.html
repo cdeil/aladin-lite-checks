@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1017">
+  <meta name="description" content="Test small HiPS tiles without a prebuilt Allsky image in three Aladin Lite builds.">
+  <link rel="icon" href="../../assets/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../hips-rim/rim.css">
+  <link rel="stylesheet" href="./tiles.css">
+  <title>HiPS without Allsky · Aladin Lite Checks</title>
+</head>
+<body>
+  <!-- check-header -->
+
+  <main class="shell" id="main">
+    <div class="check-heading">
+      <p class="eyebrow"><span class="status-point"></span> HiPS tile loading <span class="slash">/</span> #444</p>
+      <h1>HiPS without Allsky</h1>
+      <p class="lede">This synthetic survey has 64-pixel tiles and no combined Allsky image. Each color marks one of twelve sky regions.</p>
+      <div class="revisions">
+        <a href="https://github.com/cds-astro/aladin-lite/pull/444">Aladin Lite #444 ↗</a>
+        <a href="./captures/manifest.json">Measurements ↗</a>
+      </div>
+    </div>
+    <section class="capture-section">
+      <div class="section-top">
+        <div>
+          <p class="eyebrow" id="fact"></p>
+          <h2 id="heading">Same tiles, three builds</h2>
+        </div>
+        <div class="segmented" id="views" role="group" aria-label="Field of view"></div>
+      </div>
+      <p class="lede" id="finding" role="status">Loading the captures…</p>
+      <div class="builds" id="builds"></div>
+      <table id="readings" aria-label="Screenshot and tile measurements"></table>
+    </section>
+    <section class="method" id="method" aria-labelledby="method-title">
+      <h2 id="method-title">How this was checked</h2>
+      <div>
+        <p>Each of the twelve order-zero HEALPix cells has a different solid color. Its children keep that color at every order. The server returns 404 for the combined Allsky image.</p>
+        <p>Colored area counts screenshot pixels within six levels of a tile color in every RGB channel. The black corners of a whole-sky map are outside the projection. Compare builds at the same zoom.</p>
+        <p>Tile counts are distinct successful downloads. The center RGB comes from the screenshot. The separate probe calls <code>HiPS.readPixel()</code> at the center.</p>
+        <a class="text-link" href="https://github.com/cdeil/aladin-lite-checks/tree/main/tools/tile-fallback">Reproduce this check ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- check-footer -->
+  <script type="module" src="./page.ts"></script>
+</body>
+</html>

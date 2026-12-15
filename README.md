@@ -1,6 +1,19 @@
 # Aladin Lite Checks
 
-[HiPS distortion at the rim](https://cdeil.github.io/aladin-lite-checks/checks/hips-rim/) compares two Aladin Lite revisions on the same synthetic HiPS sky. It pairs actual browser screenshots with direction-error maps, interactive rim inspection and measurements for all seven projections.
+[Open the checks](https://cdeil.github.io/aladin-lite-checks/) to compare matched
+WebKit captures and inspect the underlying measurements. The skies are synthetic.
+
+- [HiPS at the poles and rim](https://cdeil.github.io/aladin-lite-checks/checks/projection-mesh/?case=polar-south)
+  compares two mesh designs in seven projections, including [near-pole coverage](https://cdeil.github.io/aladin-lite-checks/checks/projection-mesh/#poles)
+  and [switch timing, draw timing and buffer sizes](https://cdeil.github.io/aladin-lite-checks/#cost).
+- [HiPS distortion at the rim](https://cdeil.github.io/aladin-lite-checks/checks/hips-rim/)
+  shows the earlier Hammer–Aitoff fix with unchanged triangle geometry.
+- [HiPS without Allsky](https://cdeil.github.io/aladin-lite-checks/checks/tile-fallback/)
+  tests small tiles at two zoom levels across three revisions around [#444](https://github.com/cds-astro/aladin-lite/pull/444).
+- [Spectral hover labels](https://cdeil.github.io/aladin-lite-checks/checks/spectral-labels/)
+  follows three known FITS samples through five views of the HiPS3D proposal in [#408](https://github.com/cds-astro/aladin-lite/pull/408).
+- [Missing pixels or a stored −1?](https://cdeil.github.io/aladin-lite-checks/checks/trimmed-cube/)
+  compares signed integer pixels with the empty margins of a trimmed cube in [#446](https://github.com/cds-astro/aladin-lite/pull/446).
 
 ## Run locally
 
@@ -11,7 +24,7 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Open the loopback address printed by Vite. The current check is at `/checks/hips-rim/`.
+Open the loopback address printed by Vite.
 
 ```sh
 bun run check
@@ -23,10 +36,21 @@ bun run test:browser
 
 The build produces a static site in `dist/`. Set `ALADIN_CHECKS_BUILD_DIR` to place it elsewhere and use the same setting when previewing or running browser tests. The built site uses relative asset paths and can be served under a prefix. GitHub Pages serves the root of `gh-pages`, which contains the static build from `main`.
 
-## Layout
+## Reproduce the measurements
 
-- [checks/hips-rim/](checks/hips-rim/) contains the interactive check and its [measurement method](checks/hips-rim/method.md).
-- [public/checks/hips-rim/captures/](public/checks/hips-rim/captures/) contains the browser screenshots, captured mesh buffers and case metadata.
-- [tools/capture/](tools/capture/) contains the commands to reproduce the inputs from the two pinned Aladin Lite revisions.
+The recorded browser inputs live in `public/checks/<name>/captures/`. Follow the
+[mesh capture steps](tools/capture/README.md), [tile fallback steps](tools/tile-fallback/README.md)
+[spectral label steps](tools/spectral-labels/README.md) or [trimmed cube steps](tools/trimmed-cube/README.md) to reproduce them from source.
+The two mesh comparisons share the same [analytic projections](checks/hips-rim/method.md)
+and [viewer](checks/hips-rim/viewer.ts). The [projection mesh method](checks/projection-mesh/method.md)
+describes the coverage, accuracy and cost measurements.
 
-Add future checks under `checks/<name>/` and their captured inputs under `public/checks/<name>/`. Register each page in the Vite build inputs and link it from the index.
+Regenerate the page's summary after changing the projection captures.
+
+```sh
+bun checks/projection-mesh/measure.ts 640 > public/checks/projection-mesh/measurements.json
+bun run test
+```
+
+Add future checks under `checks/<name>/` and their captured inputs under
+`public/checks/<name>/`. Register each page in the Vite build inputs and link it from the index.
