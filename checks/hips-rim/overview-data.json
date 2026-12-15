@@ -1,0 +1,9 @@
+[
+  {"code":"TAN","before":{"rms":0.01488,"peak":0.08849,"reversals":0},"after":{"rms":0.01488,"peak":0.08849,"reversals":0}},
+  {"code":"STG","before":{"rms":0.01385,"peak":0.04462,"reversals":0},"after":{"rms":0.01385,"peak":0.04462,"reversals":0}},
+  {"code":"MER","before":{"rms":0.07896,"peak":1.70991,"reversals":0},"after":{"rms":0.07896,"peak":1.70991,"reversals":0}},
+  {"code":"SIN","before":{"rms":0.45533,"peak":6.94263,"reversals":119},"after":{"rms":0.45533,"peak":6.94263,"reversals":119}},
+  {"code":"ZEA","before":{"rms":0.91277,"peak":13.88387,"reversals":131},"after":{"rms":0.91277,"peak":13.88387,"reversals":131}},
+  {"code":"AIT","before":{"rms":0.2095,"peak":2.2545,"reversals":109},"after":{"rms":0.07702,"peak":1.62366,"reversals":0}},
+  {"code":"MOL","before":{"rms":0.21785,"peak":3.52114,"reversals":110},"after":{"rms":0.21785,"peak":3.52114,"reversals":110}}
+]

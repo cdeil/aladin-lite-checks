@@ -1,0 +1,87 @@
+# Reproduce the HiPS rim captures
+
+The two builds come from public Aladin Lite source. The upstream baseline is
+[7cf8b0f0](https://github.com/cds-astro/aladin-lite/commit/7cf8b0f0d31903c5328c44121fef901f45b1f234),
+and the candidate is
+[25642c0c](https://github.com/cdeil/aladin-lite/commit/25642c0cca0e20561df994888c55955b0188ca2c).
+The build archives these revisions without changing branches and resolves Rust dependencies from their
+committed lockfiles. It builds each revision's WebGL2 WASM, runs wasm-bindgen, and bundles its JavaScript
+and WASM together in scratch. The site distributes only generated captures.
+
+Use Bun 1.4.5, Node.js 26, Python 3, Rust 1.99.1 with the wasm32 target, and wasm-bindgen CLI
+0.2.92 on your PATH. The included snapshot was taken with WebKit 27.2 on little-endian macOS arm64.
+All source and package fetches precede browser capture.
+
+```sh
+bun install --frozen-lockfile
+node node_modules/playwright-core/cli.js install webkit
+rustup toolchain install 1.99.1 --target wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.92 --locked
+
+aladin_sources=/path/to/local/aladin-lite
+scratch=/path/to/scratch/aladin-rim
+git clone https://github.com/cds-astro/aladin-lite.git "$aladin_sources"
+git -C "$aladin_sources" fetch https://github.com/cdeil/aladin-lite.git 25642c0cca0e20561df994888c55955b0188ca2c
+sh tools/capture/run.sh "$aladin_sources" "$scratch"
+```
+
+The optional third argument overrides `public/checks/hips-rim/captures`. Use a scratch directory
+outside the repository for the source trees, Cargo target, bundles, and generated HiPS. To rerun just
+the viewer with an existing build and synthetic HiPS, use
+`node tools/capture/capture.mjs "$scratch" /path/to/captures`. The browser request filter permits
+loopback and in-memory resources.
+
+## How the evidence is recorded
+
+- Each projection directory contains the two raw little-endian vertex uploads (`*.f32`) and their
+  identical raw little-endian triangle index upload (`indices.u16`). A vertex is five consecutive
+  Float32 values `x y X Y Z`, with two clip-space coordinates followed by a three-component sky
+  direction. Each triangle has three Uint16 indices. Capture identifies the ray-tracing vertex array
+  by both attribute layouts and requires an indexed draw using that array before reading each result.
+  The replay checks every index and verifies that the two clip coordinates of each vertex match
+  byte-for-byte across builds. It also checks that all six non-AIT meshes are byte-identical.
+- The spot fixture evaluates analytic red Gaussians at nested HEALPix pixel centers, with independent
+  64×64 HiPS tiles. The synthetic sources are specified in normalized Hammer–Aitoff clip coordinates
+  in `fixture.py`. This is a compact rendering test with no astronomical survey data. [HEALPix Primer](https://healpix.sourceforge.io/pdf/intro.pdf) · [IVOA HiPS recommendation](https://www.ivoa.net/documents/HiPS/)
+- Each pair is an unlabelled 96×96 crop in device pixels taken without resizing from the 1600×950
+  CSS-pixel viewport at device pixel ratio 2. Both builds use the same subpixel source center and crop
+  origin. The manifest's `center` is the projected source position in crop device pixels, measured from
+  the top left. The manifest's `x` and `y` are normalized AIT coordinates with `+x` to the right and
+  `+y` north. `longitude` and `latitude` are ICRS degrees.
+- Pixel metrics weight each device pixel by red excess over its stronger green or blue channel,
+  accepting weights above 4 on the 8-bit scale. `halfMaximumPixels` counts weights at least 128.
+  The paired control crop is pixel-identical. In both polar crops, the rendered blob's centroid
+  moves farther from its ideal position. The centroid measures the whole rendered blob. At the north
+  polar source center the interpolated ray improves (0.685° to 0.365°), while at the south polar source
+  center it worsens (0.692° to 1.739°). The northeast rim crop changes visibly with the center-ray
+  error at 0.026° in both builds. The fixture does not establish a general photometric or
+  astrometric error bound.
+
+## Polar-cap ray errors
+
+```sh
+bun checks/hips-rim/caps.ts
+bun checks/hips-rim/caps.ts 3200
+```
+
+The CLI uses the analytic AIT inverse to select centers at |ideal latitude| ≥85°. RMS is in degrees
+and uses covered centers only. “Worse” counts covered centers with strictly greater ray error after
+the change. These are uniform samples of clip space at each resolution.
+
+| AIT grid | Cap | Domain centers | Covered | Worse | RMS before | RMS after |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| 640 × 320 | North | 312 | 312 | 109 | 0.986° | 0.624° |
+| 640 × 320 | South | 312 | 312 | 129 | 0.978° | 0.708° |
+| 3200 × 1600 | North | 7,666 | 7,656 | 2,763 | 0.950° | 0.630° |
+| 3200 × 1600 | South | 7,666 | 7,656 | 3,315 | 0.943° | 0.715° |
+
+## Dependencies and provenance
+
+Aladin Lite's browser package is LGPL-3.0-or-later, and the Rust core package declares BSD-3-Clause.
+Consult the source revisions for individual notices. No Aladin Lite viewer code or compiled bundle is
+distributed with these captures. [Aladin Lite package manifest](https://github.com/cds-astro/aladin-lite/blob/7cf8b0f0d31903c5328c44121fef901f45b1f234/package.json) · [Rust core manifest](https://github.com/cds-astro/aladin-lite/blob/7cf8b0f0d31903c5328c44121fef901f45b1f234/src/core/Cargo.toml)
+
+The JavaScript dependencies resolve through this repository's Bun lockfile. The capture uses
+`@voidzero-dev/vite-plus-core` 8.4.2000 (MIT), `playwright-core` 1.65.2 (Apache-2.0), and
+`pngjs` 7.0.0 (MIT). wasm-bindgen CLI 0.2.92 is MIT or Apache-2.0. Package distributions retain their
+own license and notice files.
