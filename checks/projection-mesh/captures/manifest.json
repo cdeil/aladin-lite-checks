@@ -352,8 +352,8 @@
     },
     {
       "id": "control",
-      "title": "Interior control",
-      "description": "An interior spot away from the original rim adjustment.",
+      "title": "Rim control",
+      "description": "A source at normalized radius 0.9734, in the outer 6% of the map.",
       "projection": "AIT",
       "x": -0.95225,
       "y": 0.2018,

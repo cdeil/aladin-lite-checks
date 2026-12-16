@@ -7,16 +7,18 @@
   <meta name="description" content="Reproducible visual checks for the Aladin Lite sky viewer.">
   <link rel="icon" href="./assets/brand-C5bU0NBR.svg" type="image/svg+xml">
   <title>Aladin Lite Checks</title>
-  <script type="module" crossorigin src="./assets/index-BjhuJHxK.js"></script>
-  <link rel="modulepreload" crossorigin href="./assets/site-B25PLkhv.js">
+  <script type="module" crossorigin src="./assets/index-D2AHi4Jg.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
+  <link rel="modulepreload" crossorigin href="./assets/model-CscQTaEw.js">
   <link rel="modulepreload" crossorigin href="./assets/recording-CWwJuYY6.js">
   <link rel="modulepreload" crossorigin href="./assets/recording-CNFEAONB.js">
   <link rel="modulepreload" crossorigin href="./assets/recording-C3TqvdGh.js">
   <link rel="modulepreload" crossorigin href="./assets/captures-BEofaKjL.js">
-  <link rel="modulepreload" crossorigin href="./assets/overview-data-DHyB_hoD.js">
-  <link rel="modulepreload" crossorigin href="./assets/cost-B0YTfIP6.js">
-  <link rel="stylesheet" crossorigin href="./assets/site-B75lIUde.css">
+  <link rel="modulepreload" crossorigin href="./assets/engine-C6DKw7A9.js">
+  <link rel="modulepreload" crossorigin href="./assets/overview-data-CNxryJzr.js">
+  <link rel="modulepreload" crossorigin href="./assets/cost-B4F5lo7s.js">
   <link rel="stylesheet" crossorigin href="./assets/cost-BjFbaeZk.css">
+  <link rel="stylesheet" crossorigin href="./assets/site-lm6AL_dm.css">
 </head>
 <body>
   <header class="site-header">
@@ -37,6 +39,53 @@
         <h1>Aladin Lite Checks</h1>
       </div>
       <a href="#cost">Accuracy and cost ↓</a>
+    </div>
+
+    <a class="feature" href="./checks/pixel-rays/#rim-north-east">
+      <div class="feature-copy">
+        <p class="eyebrow">7 projections · WebGL2 experiment</p>
+        <h2>One sky ray per pixel</h2>
+        <p>See how two meshes and a per-pixel shader render the same synthetic source at the edge of the sky.</p>
+        <span class="feature-cta">Compare 16 views <span aria-hidden="true">→</span></span>
+      </div>
+      <div class="triptych" id="rays-preview" hidden>
+        <p>AIT rim · centroid offset <small>Dashed box = expected position</small></p>
+        <div><span>Original</span><img alt=""><strong></strong></div>
+        <div><span>Rim mesh</span><img alt=""><strong></strong></div>
+        <div><span>Per pixel</span><img alt=""><strong></strong></div>
+      </div>
+    </a>
+    <div class="more-checks highlights">
+      <a class="feature" href="./checks/render-cost/">
+        <div class="feature-copy">
+          <p class="eyebrow">WebGL2 vs WebGPU</p>
+          <h2>Four layers, one draw</h2>
+          <p>Combining aligned maps cut wall time by about 60% on an M5 Pro. On a GeForce the readback interval mattered.</p>
+          <span class="feature-cta">Explore timing and energy <span aria-hidden="true">→</span></span>
+        </div>
+        <div id="render-preview">
+          <div><img src="./checks/render-cost/sky.png" width="840" height="240" alt="Four synthetic all-sky maps and their average"><span aria-hidden="true">→</span></div>
+          <p>M5 Pro · 3200 × 1600<br>4 draws → 1 · median µs</p>
+          <dl hidden>
+            <div><dt>WebGL2</dt><dd></dd></div>
+            <div><dt>WebGPU</dt><dd></dd></div>
+          </dl>
+        </div>
+      </a>
+      <a class="feature" href="./checks/grid-zoom/">
+        <div class="feature-copy">
+          <p class="eyebrow">Coordinate grid · #379</p>
+          <h2>Why does the grid jump?</h2>
+          <p>Zoom in slightly and a line appears to cross the centre of the field. Two parallels share one label.</p>
+          <span class="feature-cta">Follow the line <span aria-hidden="true">→</span></span>
+        </div>
+        <div id="grid-preview">
+          <span>1.40° field</span>
+          <svg viewBox="300 233 360 90" aria-hidden="true"><image href="./checks/grid-zoom/captures/grid-zoom.png" width="1338" height="820"/></svg>
+          <span>1.35° field</span>
+          <svg viewBox="300 592 360 90" aria-hidden="true"><image href="./checks/grid-zoom/captures/grid-zoom.png" width="1338" height="820"/></svg>
+        </div>
+      </a>
     </div>
 
     <a class="feature" href="./checks/projection-mesh/?case=polar-south">
