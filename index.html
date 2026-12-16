@@ -7,7 +7,7 @@
   <meta name="description" content="Reproducible visual checks for the Aladin Lite sky viewer.">
   <link rel="icon" href="./assets/brand-C5bU0NBR.svg" type="image/svg+xml">
   <title>Aladin Lite Checks</title>
-  <script type="module" crossorigin src="./assets/index-D2AHi4Jg.js"></script>
+  <script type="module" crossorigin src="./assets/index-C3dFdTpq.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="./assets/model-CscQTaEw.js">
   <link rel="modulepreload" crossorigin href="./assets/recording-CWwJuYY6.js">
@@ -17,7 +17,9 @@
   <link rel="modulepreload" crossorigin href="./assets/engine-C6DKw7A9.js">
   <link rel="modulepreload" crossorigin href="./assets/overview-data-CNxryJzr.js">
   <link rel="modulepreload" crossorigin href="./assets/cost-B4F5lo7s.js">
+  <link rel="modulepreload" crossorigin href="./assets/plot-DNRG83Ae.js">
   <link rel="stylesheet" crossorigin href="./assets/cost-BjFbaeZk.css">
+  <link rel="stylesheet" crossorigin href="./assets/index-CX9wVPDe.css">
   <link rel="stylesheet" crossorigin href="./assets/site-lm6AL_dm.css">
 </head>
 <body>
@@ -87,6 +89,26 @@
         </div>
       </a>
     </div>
+
+    <a class="feature" href="./checks/wcs-export/">
+      <div class="feature-copy">
+        <p class="eyebrow">PNG export · Aladin Lite 3.9.5</p>
+        <h2>Can the PNG locate its stars?</h2>
+        <p>In a mirrored view, the PNG header puts one star nearly 490 pixels from its position in the image.</p>
+        <span class="feature-cta">Test the header <span aria-hidden="true">→</span></span>
+      </div>
+      <div id="wcs-preview" hidden>
+        <p>Largest offset from viewer to PNG header prediction</p>
+        <figure data-view="mirror">
+          <svg class="plane" viewBox="0 0 640 420" aria-hidden="true"></svg>
+          <figcaption>Mirror + 27°<strong></strong></figcaption>
+        </figure>
+        <figure data-view="tan">
+          <svg class="plane" viewBox="0 0 640 420" aria-hidden="true"></svg>
+          <figcaption>110° TAN<strong></strong></figcaption>
+        </figure>
+      </div>
+    </a>
 
     <a class="feature" href="./checks/projection-mesh/?case=polar-south">
       <div class="feature-copy">
