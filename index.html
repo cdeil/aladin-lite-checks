@@ -7,7 +7,7 @@
   <meta name="description" content="Reproducible visual checks for the Aladin Lite sky viewer.">
   <link rel="icon" href="./assets/brand-C5bU0NBR.svg" type="image/svg+xml">
   <title>Aladin Lite Checks</title>
-  <script type="module" crossorigin src="./assets/index-C3dFdTpq.js"></script>
+  <script type="module" crossorigin src="./assets/index-BA5jnTqM.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/modulepreload-polyfill-P2Xu9kJm.js">
   <link rel="modulepreload" crossorigin href="./assets/model-CscQTaEw.js">
   <link rel="modulepreload" crossorigin href="./assets/recording-CWwJuYY6.js">
@@ -17,10 +17,10 @@
   <link rel="modulepreload" crossorigin href="./assets/engine-C6DKw7A9.js">
   <link rel="modulepreload" crossorigin href="./assets/overview-data-CNxryJzr.js">
   <link rel="modulepreload" crossorigin href="./assets/cost-B4F5lo7s.js">
-  <link rel="modulepreload" crossorigin href="./assets/plot-DNRG83Ae.js">
+  <link rel="modulepreload" crossorigin href="./assets/plot-BrceJZ8y.js">
   <link rel="stylesheet" crossorigin href="./assets/cost-BjFbaeZk.css">
   <link rel="stylesheet" crossorigin href="./assets/index-CX9wVPDe.css">
-  <link rel="stylesheet" crossorigin href="./assets/site-lm6AL_dm.css">
+  <link rel="stylesheet" crossorigin href="./assets/site-6c30miWP.css">
 </head>
 <body>
   <header class="site-header">
@@ -90,6 +90,19 @@
       </a>
     </div>
 
+    <a class="feature" href="./checks/cube-frames/">
+      <div class="feature-copy">
+        <p class="eyebrow">HiPS3D proposal · #408</p>
+        <h2>One target, two sky frames</h2>
+        <p>Switching to ICRS hides a Galactic cube. Read the spectrum independently to see where four samples go missing.</p>
+        <span class="feature-cta">Compare the two fixes <span aria-hidden="true">→</span></span>
+      </div>
+      <div class="feature-preview" id="frames-preview">
+        <div><img src="./checks/cube-frames/captures/galactic-icrs-before.png" alt=""><span>Before</span></div>
+        <div><img src="./checks/cube-frames/captures/galactic-icrs-map.png" alt=""><span>Map fix</span></div>
+      </div>
+    </a>
+
     <a class="feature" href="./checks/wcs-export/">
       <div class="feature-copy">
         <p class="eyebrow">PNG export · Aladin Lite 3.9.5</p>
@@ -157,7 +170,7 @@
         <div class="feature-copy">
           <p class="eyebrow">HiPS3D proposal · #408</p>
           <h2>One peak, three labels</h2>
-          <p>The frequency shifts when the spectrum window moves.</p>
+          <p>See how the fix keeps each label with its sample as the window moves.</p>
           <span class="feature-cta">Inspect the labels <span aria-hidden="true">→</span></span>
         </div>
         <div id="spectral-preview" hidden></div>

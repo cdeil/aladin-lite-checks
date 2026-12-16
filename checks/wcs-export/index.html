@@ -7,11 +7,11 @@
   <meta name="description" content="Check the world coordinate system in an Aladin Lite PNG against seven synthetic stars in mirrored, rotated and wide fields.">
   <link rel="icon" href="../../assets/brand-C5bU0NBR.svg" type="image/svg+xml">
   <title>Can the PNG locate its stars? · Aladin Lite Checks</title>
-  <script type="module" crossorigin src="../../assets/wcsExport-BT3j1wxv.js"></script>
+  <script type="module" crossorigin src="../../assets/wcsExport-Ct7MS-r-.js"></script>
   <link rel="modulepreload" crossorigin href="../../assets/modulepreload-polyfill-P2Xu9kJm.js">
-  <link rel="modulepreload" crossorigin href="../../assets/plot-DNRG83Ae.js">
-  <link rel="stylesheet" crossorigin href="../../assets/wcsExport-BXwmDfsp.css">
-  <link rel="stylesheet" crossorigin href="../../assets/site-lm6AL_dm.css">
+  <link rel="modulepreload" crossorigin href="../../assets/plot-BrceJZ8y.js">
+  <link rel="stylesheet" crossorigin href="../../assets/wcsExport-DHVJEKRp.css">
+  <link rel="stylesheet" crossorigin href="../../assets/site-6c30miWP.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -28,9 +28,9 @@
     </div>
   </header>
   <main class="shell wcs" id="main">
-    <p class="eyebrow"><span class="status-point"></span> PNG export · Aladin Lite 3.9.5</p>
+    <p class="eyebrow"><span class="status-point"></span> PNG export · Aladin Lite 3.9.5 and develop</p>
     <h1>Can the PNG locate its stars?</h1>
-    <p class="lead">The PNG and viewer agree to within a pixel for seven synthetic stars. <span id="finding"></span></p>
+    <p class="lead">The PNG rings and viewer agree to within a pixel. <span id="finding"></span> With the fix, the header matches the viewer to within 0.001 px across all 35 positions.</p>
 
     <p id="status" role="status">Loading the measurements…</p>
     <div id="check" hidden>
@@ -76,6 +76,7 @@
               <label><input type="radio" name="header" value="exported">PNG header <strong></strong></label>
               <label><input type="radio" name="header" value="signOnly">Sign only <strong></strong></label>
               <label><input type="radio" name="header" value="corrected">Reference <strong></strong></label>
+              <label><input type="radio" name="header" value="fixed">With fix <strong></strong></label>
             </fieldset>
             <p id="scope"></p>
             <table class="positions" aria-label="Pixel coordinates from top left">
@@ -95,7 +96,7 @@
       <details>
         <summary>Inspect the FITS header</summary>
         <table aria-label="World coordinate system parameters">
-          <thead><tr><th scope="col">Parameter</th><th scope="col">PNG header</th><th scope="col">Reference</th></tr></thead>
+          <thead><tr><th scope="col">Parameter</th><th scope="col">PNG header</th><th scope="col" id="compared">Reference</th></tr></thead>
           <tbody id="parameters"></tbody>
         </table>
         <p><code>CDELT1</code> and <code>CDELT2</code> give signed steps on the projection plane in degrees per pixel. <code>LONPOLE</code> sets the orientation in degrees. The sign-only calculation changes just <code>CDELT1</code> to a positive value in the two mirrored views.</p>
@@ -106,7 +107,7 @@
         <h2>Across five views</h2>
         <p>Largest offset in pixels among seven stars. The 1° views share one catalogue and the 110° views share another.</p>
         <table aria-label="Maximum offset in pixels">
-          <thead><tr><th scope="col">View</th><th scope="col">PNG header</th><th scope="col">Sign only</th><th scope="col">Reference</th></tr></thead>
+          <thead><tr><th scope="col">View</th><th scope="col">PNG header</th><th scope="col">Sign only</th><th scope="col">With fix</th></tr></thead>
           <tbody id="summary"></tbody>
         </table>
       </section>
@@ -116,9 +117,10 @@
       <h2>How to check the export</h2>
       <p>Plot seven coloured rings on a blank sky in Chromium. Centre the 640 × 420 px field on ICRS RA 125°, Dec −17°. Save the PNG and measure each ring’s centre separately to check the rendered pixels.</p>
       <p>Read the world coordinate system (WCS) from the PNG’s <code>Spatial.FITSheader</code> field. It matches <code>getViewWCS()</code> in these five exports. Project the same sky positions with Astropy and measure the distance to the viewer’s <code>world2pix</code> positions.</p>
-      <p>Pixel coordinates increase right and down from the top left. This check covers <a href="https://www.npmjs.com/package/aladin-lite/v/3.9.5">Aladin Lite 3.9.5</a> at native size and pixel ratio 1.</p>
+      <p>Pixel coordinates increase right and down from the top left. At native size and pixel ratio 1, <a href="https://www.npmjs.com/package/aladin-lite/v/3.9.5">3.9.5</a> and <a href="https://github.com/cds-astro/aladin-lite/commit/7cf8b0f0d31903c5328c44121fef901f45b1f234">develop 7cf8b0f</a> gave identical measurements. “With fix” uses new PNGs exported by the <a href="https://github.com/cdeil/aladin-lite/compare/7cf8b0f0d31903c5328c44121fef901f45b1f234...97c26d3831fc862b7719f7213a5d0483ba4b28a7">patched viewer</a>.</p>
       <div class="links">
         <a href="./measurements.json">Measurements ↗</a>
+        <a href="./fixed.json">With fix JSON ↗</a>
         <a href="https://github.com/cdeil/aladin-lite-checks/tree/main/tools/wcs-export">Reproduce this check ↗</a>
       </div>
     </section>
