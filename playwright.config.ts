@@ -11,6 +11,7 @@ export default defineConfig({
     ...devices['Desktop Chrome'],
     baseURL: origin,
     headless: true,
+    launchOptions: {args: ['--mute-audio']},
     channel: 'chromium',
   },
   webServer: {

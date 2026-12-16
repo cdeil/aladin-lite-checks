@@ -20,6 +20,9 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         index: resolve('index.html'),
+        pixelRays: resolve('checks/pixel-rays/index.html'),
+        gridZoom: resolve('checks/grid-zoom/index.html'),
+        renderCost: resolve('checks/render-cost/index.html'),
         projectionMesh: resolve('checks/projection-mesh/index.html'),
         tileFallback: resolve('checks/tile-fallback/index.html'),
         spectralLabels: resolve('checks/spectral-labels/index.html'),

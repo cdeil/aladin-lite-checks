@@ -75,6 +75,7 @@ async function start() {
         return `The earlier AIT-only fix left this source ${rim.toFixed(1)} px off target. The brackets mark its expected position.`;
       }
       if (capture.pixelMetrics.pixelsIdentical) return 'This projection uses the same mesh in both builds.';
+      if (capture.id === 'control') return capture.description;
       if (capture.id === 'rim-north-west') return 'The faint red signal falls below half brightness in the original crop.';
       return `The brackets mark the expected source position. Both crops are ${capture.width} × ${capture.height} device pixels.`;
     },

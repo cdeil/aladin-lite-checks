@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1017">
+  <meta name="description" content="Follow the nearest declination line through a small zoom in Aladin Lite and compare the labels before and after rounding in sexagesimal units.">
+  <link rel="icon" href="../../assets/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="./zoom.css">
+  <title>Why does the grid jump? · Aladin Lite Checks</title>
+</head>
+<body>
+  <!-- check-header -->
+  <main class="shell zoom" id="main">
+    <p class="eyebrow"><span class="status-point"></span> Coordinate grid · <a href="https://github.com/cds-astro/aladin-lite/issues/379">Issue #379 ↗</a></p>
+    <h1>Why does the grid jump?</h1>
+    <p class="lead">Zoom in a little. The line above the yellow cross seems to jump below it, taking its label along. Look closely and you’ll see two different parallels, five arcminutes apart.</p>
+
+    <div class="controls">
+      <fieldset>
+        <legend class="visually-hidden">Field of view</legend>
+        <label><input type="radio" name="field" value="both" checked>Both fields</label>
+        <label><input type="radio" name="field" value="wide">1.40°</label>
+        <label><input type="radio" name="field" value="close">1.35°</label>
+      </fieldset>
+      <span class="centre"><b aria-hidden="true">+</b> Fixed at −59°18′00″</span>
+    </div>
+
+    <div class="fields" aria-live="polite">
+      <section id="wide">
+        <h2>1.40° field <small>15′ spacing</small><span>3′ north of centre</span></h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Original <code>−59 17 60.000</code></figcaption>
+            <svg viewBox="300 233 360 90" role="img" aria-label="Original 1.40° field. The line labelled minus 59 degrees, 17 minutes, 60 seconds passes above the cross.">
+              <image href="./captures/grid-zoom.png" width="1338" height="820"/>
+            </svg>
+          </figure>
+          <figure>
+            <figcaption>With patch <code>−59 15 00.000</code></figcaption>
+            <svg viewBox="958 233 360 90" role="img" aria-label="Patched 1.40° field. The same line above the cross reads minus 59 degrees, 15 minutes.">
+              <image href="./captures/grid-zoom.png" width="1338" height="820"/>
+            </svg>
+          </figure>
+        </div>
+      </section>
+      <section id="close">
+        <h2>1.35° field <small>10′ spacing</small><span>2′ south of centre</span></h2>
+        <div class="pair">
+          <figure>
+            <figcaption>Original <code>−59 17 60.000</code></figcaption>
+            <svg viewBox="300 592 360 90" role="img" aria-label="Original 1.35° field. The line labelled minus 59 degrees, 17 minutes, 60 seconds passes below the cross.">
+              <image href="./captures/grid-zoom.png" width="1338" height="820"/>
+            </svg>
+          </figure>
+          <figure>
+            <figcaption>With patch <code>−59 20 00.000</code></figcaption>
+            <svg viewBox="958 592 360 90" role="img" aria-label="Patched 1.35° field. The same line below the cross reads minus 59 degrees, 20 minutes.">
+              <image href="./captures/grid-zoom.png" width="1338" height="820"/>
+            </svg>
+          </figure>
+        </div>
+      </section>
+    </div>
+    <div class="caption"><span>Aladin Lite · Chromium · Synthetic blank sky</span><a href="./captures/grid-zoom.png">Full capture ↗</a></div>
+
+    <h2>Two lines, one label</h2>
+    <p>The spacing changes from 15′ to 10′ as the field shrinks. The closest line changes from −59°15′ to −59°20′. The original formatter rounds both to −59.3° before converting to degrees, minutes and seconds. It even prints 60 seconds.</p>
+    <p>The patch rounds the seconds last. Switch between the two fields to see the corrected labels follow their lines. The patch also computes grid steps more precisely. In these two views the crossings stay in the same pixels.</p>
+    <details>
+      <summary>How the crossings were checked</summary>
+      <p>Each crop runs from just left of the cross to the right edge of a 640 × 320 viewer. All four use the SIN projection centred at ICRS RA 25.795°, Dec −59.3°. This scene reproduces the label symptom of <a href="https://github.com/cds-astro/aladin-lite/issues/379">#379</a> with a blank synthetic survey.</p>
+      <p>The capture script finds the nearest green line on the centre column and runs <code>pix2world</code> there. At 1.40° the crossing is at y = 137 px (−59.24969°). At 1.35° it is at y = 176 px (−59.33375°). Pixel sampling and straight segments approximating curved parallels limit the precision of these estimates.</p>
+      <p>Both columns use <a href="https://github.com/cds-astro/aladin-lite/commit/7cf8b0f0d31903c5328c44121fef901f45b1f234">Aladin Lite develop 7cf8b0f</a>. Only the second applies the <a href="https://github.com/cdeil/aladin-lite-checks/blob/main/tools/grid-zoom/grid-zoom.patch">proposed patch</a>. Other issues such as label overlap at the corners are outside this comparison.</p>
+      <a href="https://github.com/cdeil/aladin-lite-checks/tree/main/tools/grid-zoom">Replay this check ↗</a>
+    </details>
+  </main>
+  <!-- check-footer -->
+</body>
+</html>

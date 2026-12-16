@@ -1,0 +1,62 @@
+.shell.zoom {
+  width: min(990px, calc(100% - 48px));
+  margin-block: 34px 52px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+}
+.zoom h1 { margin: 8px 0 12px; font-size: clamp(2rem,4vw,3rem); line-height: 1.05; letter-spacing: -.04em; }
+.zoom h2 { font-size: 1.28rem; margin-top: 24px; letter-spacing: -.02em; }
+.zoom p:not(.eyebrow) { color: #bfccdb; max-width: 77ch; margin-top: 10px; }
+.zoom a { color: var(--accent); }
+.zoom a:hover { text-decoration: underline; }
+.zoom .controls, .zoom .caption, .zoom h2, .zoom figcaption {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.zoom .controls { margin-top: 22px; justify-content: space-between; }
+.zoom fieldset { display: flex; padding: 3px; margin: 0; border-radius: 9px; border: 1px solid #53697c; }
+.zoom label {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-height: 44px;
+  font-size: .9rem;
+  font-weight: 600;
+  padding-inline: 18px;
+  border-radius: 6px;
+}
+.zoom input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; margin: 0; }
+.zoom label:has(:checked) { background: var(--accent); color: var(--bg); }
+.zoom label:has(:focus-visible) { outline: 2px solid var(--text); outline-offset: 3px; }
+.zoom label:has(:not(:checked)):hover { color: var(--accent); }
+.zoom:has([value="wide"]:checked) #close,
+.zoom:has([value="close"]:checked) #wide { display: none; }
+.centre { color: #ffca69; font: .9rem var(--mono); }
+.centre b { font-size: 1.25rem; vertical-align: middle; }
+.fields h2 { font-size: 1rem; margin-block: 19px 8px; }
+.fields h2 small, .fields h2 span { font-size: .88rem; font-weight: 400; color: var(--muted); }
+.fields h2 span { margin-left: auto; }
+.zoom .pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+.zoom figure { background: var(--surface); border-radius: 8px; border: 1px solid var(--line); overflow: hidden; }
+.zoom figcaption { padding: 10px 14px; justify-content: space-between; color: var(--before); font-size: .9rem; }
+.zoom figcaption code { font-size: 1rem; }
+.zoom figure:last-child figcaption { color: var(--after); }
+.zoom svg { display: block; width: 100%; }
+.zoom .caption { color: var(--muted); font-size: .82rem; justify-content: space-between; margin-block: 12px 26px; }
+.zoom details { margin-top: 22px; padding: 12px 16px; border: 1px solid var(--line); border-radius: 8px; font-size: .9rem; }
+.zoom summary { cursor: pointer; }
+.zoom details > a { display: inline-block; margin-top: 10px; }
+@media (max-width: 735px) {
+  .shell.zoom { width: calc(100% - 28px); margin-block: 20px 34px; }
+  .zoom .pair { grid-template-columns: 1fr; gap: 6px; }
+  .zoom figcaption { padding: 6px 10px; }
+  .zoom .controls { margin-top: 16px; }
+  .zoom label { padding-inline: 13px; }
+  .fields h2 { margin-top: 14px; }
+}
+@media (max-width: 390px) {
+  .fields h2 { font-size: .92rem; gap: 6px; }
+  .fields h2 span, .fields h2 small { font-size: .76rem; }
+}

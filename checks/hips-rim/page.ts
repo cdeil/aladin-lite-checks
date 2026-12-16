@@ -5,7 +5,7 @@ import {startViewer} from './viewer.ts';
 const captureLabels: Record<string, string> = {
   'rim-north-east': 'Rim streak', 'rim-north-west': 'Faint source',
   'rim-south-east': 'Southeast rim', 'rim-south-west': 'Southwest rim',
-  'polar-north': 'North polar cap', 'polar-south': 'South polar cap', control: 'Interior control',
+  'polar-north': 'North polar cap', 'polar-south': 'South polar cap', control: 'Rim control',
 };
 const captureDescriptions: Record<string, string> = {
   'rim-north-east': 'The rim streak returns to a compact source near its expected position.',
@@ -14,7 +14,7 @@ const captureDescriptions: Record<string, string> = {
   'rim-south-west': 'On the opposite rim, the displaced source also returns to its expected position.',
   'polar-north': 'The source centroid moves farther from its expected position. The difference map shows which areas gain and lose accuracy.',
   'polar-south': 'The source centroid also moves farther from its expected position in the south.',
-  control: 'The two crops are pixel-identical at this location, away from the corrected vertices.',
+  control: 'The two crops are pixel-identical at normalized radius 0.9734, in the outer 6% of the map.',
 };
 
 const folder = new URL('./captures/', document.baseURI);

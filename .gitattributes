@@ -1,2 +1,5 @@
 *.f32 binary
 *.u16 binary
+
+# Empty context lines in unified diffs consist of a single space.
+*.patch whitespace=-blank-at-eol

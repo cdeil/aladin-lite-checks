@@ -1,3 +1,4 @@
+import {methods, stats, type Dataset} from '../checks/render-cost/model.ts';
 import {fetchCube} from '../checks/trimmed-cube/recording.ts';
 import {fetchSpectra} from '../checks/spectral-labels/recording.ts';
 import {fetchTiles} from '../checks/tile-fallback/recording.ts';
@@ -32,6 +33,27 @@ if (location.hash === '#cost') {
 const original = fetchCases(rim).then(cases => {
   const selected = cases.find(({id}) => id === DEFAULT_CASE) ?? cases[0];
   return display('feature-preview', rim, [selected.before, selected.after]);
+});
+
+const raysPreview = import('../checks/pixel-rays/recording.json').then(({default: data}) => {
+  const rim = data.samples.find(sample => sample.id === 'rim-north-east')!;
+  return display('rays-preview', root, rim.shots.map(shot => 'data:image/png;base64,' + shot.png),
+    rim.shots.map(shot => shot.metrics.centroidErrorDevicePx));
+});
+
+const renderPreview = fetch(new URL('render-cost/timing.json', root)).then(async response => {
+  if (!response.ok) return;
+  const {timing}: Dataset = await response.json();
+  const scene = timing.find(item => item.chip === 'm5' && item.kind === 'aligned'
+    && item.width === 3200 && item.batch === 6);
+  if (!scene) return;
+  const panel = document.querySelector<HTMLElement>('#render-preview dl')!;
+  const {four, fused} = scene.paths.shared;
+  methods.forEach((api, index) => {
+    panel.querySelectorAll('dd')[index].textContent =
+      [four, fused].map(draw => Math.round(stats(draw![api].wall).mid)).join(' → ');
+  });
+  panel.hidden = false;
 });
 
 const reportPreview = fetchReport(mesh).then(report => {
@@ -69,7 +91,7 @@ const cube = new URL('trimmed-cube/captures/', root);
 const cubePreview = fetchCube(cube).then(recording =>
   display('trim-preview',cube,[recording.before,recording.after]));
 
-void Promise.allSettled([original,reportPreview,tilePreview,spectralPreview,cubePreview]).then(() => {
+void Promise.allSettled([original,raysPreview,renderPreview,reportPreview,tilePreview,spectralPreview,cubePreview]).then(() => {
   if (!jump.signal.aborted && location.hash === '#cost') document.getElementById('cost')!.scrollIntoView();
   jump.abort();
 });

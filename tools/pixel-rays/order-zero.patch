@@ -1,0 +1,98 @@
+diff --git a/src/glsl/webgl2/projection/hpx_proj.glsl b/src/glsl/webgl2/projection/hpx_proj.glsl
+index 2e49b72..53115b8 100644
+--- a/src/glsl/webgl2/projection/hpx_proj.glsl
++++ b/src/glsl/webgl2/projection/hpx_proj.glsl
+@@ -106,7 +106,9 @@ HashDxDy hash_with_dxdy(int depth, vec3 p) {
+     int nside = 1 << depth;
+     float half_nside = float(nside) * 0.5;
+ 
+-    float x_pm1 = xpm1(p.xy);
++    // At an exact pole there is no longitude. Choose the zero meridian
++    // instead of evaluating atan(0, 0), which is undefined in GLSL.
++    float x_pm1 = all(equal(p.xy, vec2(0.0))) ? -1.0 : xpm1(p.xy);
+     int q = quarter(p.xy);
+ 
+     int d0h = 0;
+@@ -157,6 +159,12 @@ HashDxDy hash_with_dxdy(int depth, vec3 p) {
+     // Coords inside the base cell
+     float x = (half_nside * (p_proj.x + p_proj.y));
+     float y = (half_nside * (p_proj.y - p_proj.x));
++    if (depth == 0) {
++        // d0h already selects the face. At its upper edge an exact 1
++        // must stay in the last texel, not contribute a Morton bit.
++        const float last = 0.9999999403953552; // largest f32 below 1
++        return HashDxDy(d0h, clamp(x, 0.0, last), clamp(y, 0.0, last));
++    }
+     int i = int(x);
+     int j = int(y);
+ 
+diff --git a/tests/allsky-face.spec.ts b/tests/allsky-face.spec.ts
+new file mode 100644
+index 0000000..bb3d43d
+--- /dev/null
++++ b/tests/allsky-face.spec.ts
+@@ -0,0 +1,64 @@
++import { test, expect } from "@playwright/test";
++import { readFileSync } from "node:fs";
++
++test("order-zero poles and face edges address the correct corner", async ({ page }) => {
++  const result = await page.evaluate(
++    (source) => {
++      const vertex = `#version 300 es
++void main() {
++    gl_Position = vec4(0.0,0.0,0.0,1.0);
++    gl_PointSize = 1.0;
++}`;
++      const fragment = `#version 300 es
++precision highp float;
++precision highp int;
++${source}
++uniform vec3 dir;
++out vec4 color;
++void main() {
++    HashDxDy v = hash_with_dxdy(0, dir);
++    color = vec4(float(v.idx) / 255.0, v.dx, v.dy, 1.0);
++}`;
++      const gl = document.createElement("canvas").getContext("webgl2")!;
++      const p = gl.createProgram()!;
++      function attach(type: number, code: string) {
++        const s = gl.createShader(type)!;
++        gl.shaderSource(s, code);
++        gl.compileShader(s);
++        if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)!);
++        gl.attachShader(p, s);
++      }
++      attach(gl.VERTEX_SHADER, vertex);
++      attach(gl.FRAGMENT_SHADER, fragment);
++      gl.linkProgram(p);
++      if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)!);
++      gl.useProgram(p);
++      gl.viewport(0, 0, 1, 1);
++      const pixel = new Uint8Array(4);
++      function sample(x: number, y: number, z: number) {
++        gl.uniform3f(gl.getUniformLocation(p, "dir"), x, y, z);
++        gl.drawArrays(gl.POINTS, 0, 1);
++        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
++        if (gl.getError() !== gl.NO_ERROR) throw Error("Read failed");
++        return [...pixel];
++      }
++      return {
++        north: sample(0, 0, 1),
++        south: sample(0, 0, -1),
++        boundary: sample(0.6, 0, 0.8),
++        center: sample(1, 0, 0),
++      };
++    },
++    readFileSync("src/glsl/webgl2/projection/hpx_proj.glsl", "utf8"),
++  );
++  expect(result.north).toEqual([0, 255, 255, 255]);
++  expect(result.south).toEqual([8, 0, 0, 255]);
++  // Longitude zero belongs to both neighboring northern faces in the limit.
++  const inside = Math.round(255 * (1 - Math.sqrt(0.6)));
++  expect([
++    [0, inside, 255, 255],
++    [3, 255, inside, 255],
++  ]).toContainEqual(result.boundary);
++  expect(result.center[0]).toBe(4);
++  expect([127, 128]).toContain(result.center[1]);
++});

@@ -103,7 +103,6 @@ async function saveSpot(spot, images) {
   }
   pixelMetrics.pixelsIdentical = paths.before === paths.after;
   if (['TAN','STG'].includes(spot.projection)) assert(pixelMetrics.pixelsIdentical);
-  if (spot.id === 'control') spot.description = 'An interior spot away from the original rim adjustment.';
   if (spot.id === 'polar-south') spot.description = 'A compact spot in the southern polar cap.';
   manifest.cases.push({...spot, ...paths, center, width:size, height:size, pixelMetrics});
   console.log(spot.id, versions.map(v => [pixelMetrics[v].halfMaximumPixels, pixelMetrics[v].centroidErrorDevicePx]));

@@ -1,0 +1,163 @@
+.check-heading { display:grid; grid-template-columns: 1.65fr 1fr; gap: clamp(24px,4vw,70px); align-items:center; }
+.check-heading h1 { font-size:clamp(2.15rem,4.7vw,3.8rem); }
+.lede { max-width:65ch; }
+.skies { position:relative; }
+.skies img { width:100%; height:auto; display:block; }
+.skies svg { position:absolute; width:8%; left:47%; top:40%; transform:translateY(-50%); stroke:var(--accent); stroke-width:2; fill:none; }
+.skies figcaption { display:flex; justify-content:space-between; color:var(--muted); font: .76rem var(--mono); margin-top:11px; }
+.skies figcaption span { text-align:center; width:44%; }
+.capture-section { padding:25px 0; scroll-margin-block:14px; }
+.capture-section .section-top { align-items:center; margin-bottom:18px; }
+#time .segmented button { font-size:.84rem; padding:8px 13px; min-height:36px; }
+.controls { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; align-items:end; gap:14px; }
+.controls label { display:grid; gap:6px; font-size:.82rem; color:var(--muted); }
+.controls select { appearance:auto; width:100%; min-width:0; height:44px; padding:0 10px; font-weight:500; font-family:inherit; font-size:.92rem; color:var(--text); background:var(--surface); border:1px solid var(--line); border-radius:6px; cursor:pointer; }
+.controls select:focus-visible,summary:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+[role="status"],.quality-grid p { line-height:1.55; color:var(--muted); font-size:.94rem; }
+[role="status"] { margin:13px 0; }
+[role="status"] button { border:0; background:none; color:var(--accent); text-decoration:underline; }
+.timing-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(305px,100%),1fr)); gap:14px; }
+.chart { background:var(--surface); border:1px solid var(--line); border-radius:10px; padding:16px 18px; min-width:0; }
+.chart h3,.series h4,.ratios,.chart-key { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
+.chart h3 { font-weight:650; letter-spacing:-.02em; font-size:1.08rem; margin-bottom:10px; }
+.chart h3 span,.series h4 span { font:.79rem var(--mono); color:var(--muted); letter-spacing:0; }
+.series { border-top:1px solid var(--line); padding-block:12px; }
+.series h4 { margin:0 0 7px; font-size:.89rem; font-weight:600; }
+.series h4 span { color:var(--text); font-size:.88rem; }
+.bar-row { display:grid; grid-template-columns:54px 1fr 48px; align-items:center; gap:8px; height:26px; font-size:.78rem; color:var(--muted); }
+.bar-row strong { text-align:right; color:var(--text); font:600 .85rem var(--mono); }
+.track { position:relative; height:13px; border-radius:2px; background:#212d3e; }
+.track i,.track b,.track b::before { display:block; position:absolute; }
+.track i { background:var(--before); height:100%; border-radius:2px; }
+.tone-1 .track i { background:var(--after); }
+.track b,.key-cap { height:11px; border-inline:1.5px solid white; filter:drop-shadow(0 1px 1px #000); }
+.track b { top:1px; min-width:1px; }
+.track b::before,.key-cap::before { content:""; background:white; height:1px; top:5px; width:100%; }
+.key-cap { width:14px; position:relative; display:inline-block; vertical-align:middle; margin:0 4px; }
+.key-cap::before { position:absolute; }
+.ratios { border-top:1px solid var(--line); padding-top:12px; flex-wrap:wrap; font-size:.75rem; color:var(--muted); }
+.ratios strong { font-weight:500; }
+.ratios b { color:var(--text); font:500 .79rem var(--mono); }
+#readback:not(:empty) { font-size:.88rem; line-height:1.55; margin-top:14px; color:var(--muted); }
+#timing-note { margin-top:8px; }
+details { margin-top:14px; }
+summary { color:var(--accent); font-size:.88rem; cursor:pointer; width:fit-content; padding:6px 0; }
+details[open] summary { margin-bottom:14px; }
+details .fineprint { grid-column:1/-1; }
+table { width:100%; border-collapse:collapse; text-align:right; font-size:.85rem; }
+caption { font-size:.9rem; color:var(--text); font-weight:630; text-align:left; padding-bottom:6px; }
+th,td { border-bottom:1px solid var(--line); padding:8px 4px; }
+th { color:var(--muted); font-weight:500; }
+th:first-child { text-align:left; padding-left:0; }
+td { font:.85rem var(--mono); color:var(--text); }
+#distributions table { font-size:.78rem; }
+#distributions td { font-size:.77rem; }
+#distributions td:last-child { white-space:nowrap; }
+.quality-grid,#blocks,#energy-notes { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(14px,4vw,62px); }
+.quality-grid strong,#energy-notes strong { color:var(--text); font-weight:600; }
+.quality-grid p span { display:block; margin-top:10px; }
+.quality-grid .fineprint { margin-top:8px; color:var(--quiet); font-size:.79rem; }
+#energy-chart { --side:395px; --end:76px; --gap:14px; padding:18px 22px; background:var(--surface); border:1px solid var(--line); border-radius:10px; }
+.chart-key { color:var(--muted); font-size:.84rem; padding-bottom:10px; }
+.phase { display:grid; grid-template-columns:125px minmax(0,1fr); align-items:center; border-top:1px solid var(--line); }
+.phase h3 { font-size:1rem; }
+.slope { display:grid; grid-template-columns:74px 168px minmax(0,1fr) var(--end); align-items:center; gap:var(--gap); font-size:.85rem; color:var(--muted); }
+.slope b { color:var(--text); font-weight:550; }
+.slope strong { color:var(--text); text-align:right; font:600 .9rem var(--mono); }
+.millijoules { font:.86rem var(--mono); text-align:center; }
+.millijoules span:first-child { color:var(--before); }
+.millijoules span:last-child { color:var(--after); }
+.points { height:39px; position:relative; background:linear-gradient(to right,#1c3035 0 var(--zero),#31272b var(--zero) 100%); }
+.points::after { content:""; position:absolute; left:var(--zero); top:0; bottom:0; width:1px; background:var(--muted); }
+.slope + .slope .points { border-top:1px solid var(--bg); }
+.first,.second { display:inline-block; width:7px; height:7px; border:1px solid var(--accent); background:var(--surface); border-radius:50%; }
+.second { background:#ebf8ff; border-color:#ebf8ff; }
+.chart-key i { margin:0 4px 1px 12px; }
+.points i { position:absolute; z-index:1; transform:translate(-50%,-50%); }
+.axis { margin:7px calc(var(--end) + var(--gap)) 0 var(--side); display:flex; justify-content:space-between; position:relative; font:.75rem var(--mono); color:var(--muted); }
+.axis span:nth-child(2) { position:absolute; left:var(--zero); transform:translateX(-50%); }
+#energy-notes { margin-top:14px; }
+#energy-notes p { line-height:1.5; color:var(--muted); font-size:.88rem; }
+#energy-notes strong { display:block; margin-bottom:3px; color:var(--before); }
+#blocks { row-gap:12px; }
+#blocks thead tr:nth-child(2) th { text-align:right; }
+#blocks tbody tr:nth-child(4) td,#blocks tbody tr:nth-child(4) th { border-bottom:2px solid var(--quiet); }
+@media (max-width:1020px) {
+  .timing-grid:has(>article:nth-child(3)) { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .chart { padding:13px; }
+  .chart h3 { font-size:.96rem; }
+  .chart h3 span { font-size:.72rem; }
+  .ratios strong { width:100%; }
+  #energy-chart { --side:270px; }
+  .phase { display:block; padding-top:10px; }
+  .phase h3 { margin-bottom:6px; }
+}
+@media (max-width:900px) {
+  .timing-grid:has(>article:nth-child(3)) { grid-template-columns:1fr; gap:12px; }
+  .timing-grid:has(>article:nth-child(3)) .chart { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:22px; }
+  .chart h3,.ratios { grid-column:1/-1; }
+  .chart h3 { font-size:1.04rem; }
+  .check-heading { grid-template-columns:1fr; gap:14px; }
+  .skies { max-width:360px; width:100%; margin:auto; }
+  .controls { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #size { grid-column:1/-1; }
+  #size button { flex:1; }
+  .quality-grid,#blocks { grid-template-columns:1fr; }
+  .timing-grid:has(>article:nth-child(3)) .ratios strong { width:auto; }
+}
+@media (max-width:680px) {
+  .capture-section { padding-block:20px; }
+  .capture-section .section-top { flex-wrap:wrap; gap:14px; }
+  .skies { max-width:275px; }
+  .skies figcaption { font-size:.69rem; }
+  #clock { width:100%; }
+  #time .segmented button { min-height:40px; }
+  .revisions a { min-height:36px; }
+  #clock button { flex:1; }
+  #timing-data { display:flex; flex-direction:column; }
+  #timing-chart { order:-1; margin-top:14px; }
+  #timing-status { margin-bottom:0; font-size:.88rem; }
+  .controls { gap:10px; }
+  .controls label { font-size:.77rem; gap:4px; }
+  .controls select { font-size:1rem; }
+  .timing-grid { grid-template-columns:1fr; }
+  .chart { padding:14px; }
+  .ratios strong { width:auto; }
+  #energy-chart { padding:14px; --side:0; --gap:8px; --end:62px; }
+  .chart-key { flex-wrap:wrap; font-size:.8rem; }
+  .chart-key i:first-child { margin-left:0; }
+  .slope { grid-template-columns:72px 1fr var(--end); padding-bottom:6px; }
+  .slope strong { grid-row:1; grid-column:3; }
+  .slope .points { grid-column:1/-1; }
+  .axis { margin:0; }
+  .phase { padding-bottom:4px; }
+  .phase:last-of-type { padding-bottom:0; }
+  #energy-notes { grid-template-columns:1fr; }
+}
+@media (max-width:560px) {
+  .timing-grid:has(>article:nth-child(3)) .chart { display:block; }
+  .controls { grid-template-columns:1fr; }
+  .controls label { display:grid; grid-template-columns:28% minmax(0,1fr); align-items:center; }
+  .controls select { padding:0 5px; }
+}
+@media (max-width:410px) {
+  .check-heading h1 { font-size:clamp(1.78rem,8.6vw,2.1rem); }
+  #time .segmented button { padding-inline:6px; font-size:.78rem; }
+  .revisions a { font-size:.69rem; }
+  .controls label { grid-template-columns:24% minmax(0,1fr); }
+  .controls select { padding:0 7px; }
+  table,td { font-size:.76rem; }
+  #distributions td { font-size:.71rem; }
+  #distributions th { font-size:.73rem; }
+  .slope { grid-template-columns:62px 1fr 56px; gap:3px; }
+  .millijoules,.slope strong,.slope b { font-size:.76rem; }
+  .ratios { gap:6px; }
+  .ratios strong { font-size:.73rem; }
+}
+@media (max-width:349px) {
+  .ratios strong,.timing-grid:has(>article:nth-child(3)) .ratios strong { width:100%; }
+  .slope { grid-template-columns:1fr 2fr; }
+  .slope strong { grid-column:2; }
+  .millijoules { text-align:left; grid-column:1/-1; }
+  table td,table th { font-size:.7rem; }
+}

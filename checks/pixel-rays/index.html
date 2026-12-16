@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1017">
+  <meta name="description" content="Compare two HiPS meshes with a per-pixel inverse projection in seven Aladin Lite sky views.">
+  <link rel="icon" href="../../assets/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="./rays.css">
+  <title>One sky ray per pixel · Aladin Lite Checks</title>
+</head>
+<body>
+  <!-- check-header -->
+  <main class="shell rays" id="main">
+    <p class="eyebrow"><span class="status-point"></span> HiPS rendering / WebGL2 experiment</p>
+    <h1>One sky ray per pixel</h1>
+    <p class="lead">Near the edge of a map, a mesh can stretch a compact source into a streak. Compare the original with a mesh that hugs the rim and a shader that solves for each pixel’s sky direction.</p>
+    <div class="picker">
+      <label for="source">Synthetic source</label>
+      <select id="source"></select>
+      <button id="prev" aria-label="Previous source">←</button>
+      <button id="next" aria-label="Next source">→</button>
+      <span class="ids" id="position"></span>
+      <svg id="locator" aria-hidden="true" width="96" height="56" viewBox="0 0 96 56">
+        <rect y="7" height="42" stroke="#69879b" fill="#192c40"/>
+        <circle r="4" fill="#9ce8d9" stroke="#0c1017"/>
+      </svg>
+    </div>
+    <div class="ray-comparison" id="panes" aria-live="polite"></div>
+    <p class="note" id="spot"></p>
+    <p class="note">Brackets mark the expected position. The offset uses the centre of red light in the full crop, in device pixels. Bright pixels have a red value at least 128 levels above both green and blue. The per-pixel viewer also fixes HEALPix addresses at order-zero face edges.</p>
+
+    <section>
+      <h2 id="radial">Error from centre to rim</h2>
+      <p class="note" id="scope"></p>
+      <dl id="quick" aria-label="Original to per-pixel method on the full map">
+        <div><dt>RMS error · arcsec</dt><dd id="angle"></dd></div>
+        <div><dt>Missed pixels</dt><dd id="missing"></dd></div>
+        <div><dt>Geometry · bytes</dt><dd id="memory"></dd></div>
+      </dl>
+      <p class="note">Move the slider to inspect a band on a 640-pixel-wide map. Each step up means ten times the angular error.</p>
+      <svg id="profile" role="img" aria-labelledby="radial" aria-describedby="legend"></svg>
+      <input type="range" id="band" min="0" max="49" value="49" aria-label="Inspect radial band">
+      <div id="legend">
+        <span>Original <b></b></span>
+        <span>Rim mesh <b></b></span>
+        <span>Per pixel <b></b></span>
+      </div>
+      <p class="note"><label for="band" id="span"></label> · Each point shows the root mean square (RMS) error in a 2% band. The shading marks the outer 6% of the projected radius.</p>
+    </section>
+    <section>
+      <div class="table-bar">
+        <h2>Across seven projections</h2>
+        <select id="metric" aria-label="Compare a measurement">
+          <option value="rms">RMS error · arcsec</option>
+          <option value="peak">Peak error · arcsec</option>
+          <option value="rim">Rim RMS · arcsec</option>
+          <option value="center">Central RMS · arcsec</option>
+          <option value="missing">Missing pixels</option>
+          <option value="extra">Extra pixels</option>
+          <option value="fold">Orientation disagreements</option>
+          <option value="bytes">Geometry · bytes</option>
+        </select>
+      </div>
+      <table aria-label="Compare projections">
+        <thead><tr><th scope="col">View</th><th scope="col">Original</th><th scope="col">Rim mesh</th><th scope="col">Per pixel</th></tr></thead>
+        <tbody id="comparison"></tbody>
+      </table>
+      <p class="note" id="meaning" aria-live="polite"></p>
+      <details id="orientation">
+        <summary>Why can neighbouring pixels disagree?</summary>
+        <p>Compare the orientation of three rays at a pixel and its right and upper neighbours with the exact inverse. Count a rendered scalar triple product above 10⁻¹⁰ only if the reference product is below −10⁻¹⁰. The three pixels can lie in different triangles.</p>
+        <p>The ZEA rim mesh had zero reversed indexed triangles. Of 5,316 adjacent-pixel disagreements, 5,311 crossed triangle edges. The other five triples fell inside single triangles. Interpolating the same vertices in double precision recovered the expected sign for all five. Their products were very close to zero (about −10⁻¹⁰), so rounding during rendering matters. The test cannot isolate a particular driver operation.</p>
+        <a href="../projection-mesh/?projection=ZEA#inspect">Inspect the ZEA mesh →</a>
+      </details>
+    </section>
+    <section id="timing">
+      <div class="table-bar">
+        <h2>Does it draw faster?</h2>
+        <div class="timing-options">
+          <select id="projection" aria-label="Timing projection"></select>
+          <select id="size" aria-label="Timing viewport">
+            <option>3200 × 1900</option>
+            <option>640 × 380</option>
+          </select>
+        </div>
+      </div>
+      <p class="note">A repeat run changed which method had the lowest median. At 3200 × 1900 in AIT, the per-pixel median went from 500 to 688 µs while the original went from 531 to 438 µs. These runs don’t establish a speed ranking.</p>
+      <div class="timing-runs" id="runs" aria-live="polite"></div>
+      <p class="note">Each dot marks the median. Bars span the middle half of 18 batch means in microseconds per draw, including one pixel readback. The same scale applies to both runs.</p>
+      <details>
+        <summary>What the timer includes</summary>
+        <p>WebKit on one Apple M5 Pro repeated the same draw with synthetic inputs. Each of six method orders contributed two warm-up and three measured batches of 16 draws. The batch means fell on a 62.5 µs grid. An independent rebuild reproduced all 48 crops and the direction measurements. Background load and power state were uncontrolled.</p>
+        <p>Reading one central pixel blocks the caller. Other GPU work can still be in flight. These wall times exclude loading, camera movement, overlays and compositing. A separate <a href="../render-cost/">WebGL2 and WebGPU experiment</a> measures a different workload and readback interval.</p>
+      </details>
+    </section>
+    <section>
+      <h2>What changes?</h2>
+      <div class="explain">
+        <p><strong>Original</strong>Aladin Lite interpolates directions over a mesh. At the sky boundary, those directions can point to the wrong side of a bright source.</p>
+        <p><strong>Rim mesh</strong>A closer fit to the boundary lessens the error. Straight edges still leave small gaps along the curve.</p>
+        <p><strong>Per pixel</strong>One triangle fills the screen. The fragment shader rejects pixels outside the map and solves for each sky direction. This saves geometry but adds arithmetic.</p>
+      </div>
+      <details>
+        <summary>Measurements, precision and source code</summary>
+        <p id="browsers"></p>
+        <p>The synthetic sky contains Gaussian spots sampled at HiPS pixel centres. The red intensity above the other two channels weights the centroid. These are display measurements. The experiment covers seven wide-field 2D projections with unminified shaders.</p>
+        <p>The per-pixel build includes two independent patches. The projection patch computes directions. The address patch keeps samples at the edge of a base HEALPix face inside that face. Viewer images and timings use both. Angular errors use directions before texture lookup, where only the projection patch matters.</p>
+        <p>On the 3200-wide grids the per-pixel shader missed no valid pixels and added none outside the maps. At the ZEA rim the largest measured error still reached 21.17 arcsec. Near poles and rims, rounding a coordinate to a 32-bit float can push it outside the map. Other viewports and rotations can give different results.</p>
+        <p id="sources"></p>
+      </details>
+    </section>
+  </main>
+  <!-- check-footer -->
+  <script type="module" src="./page.ts"></script>
+</body>
+</html>

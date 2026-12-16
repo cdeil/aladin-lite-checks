@@ -1,0 +1,480 @@
+diff --git a/src/core/src/math/projection/mod.rs b/src/core/src/math/projection/mod.rs
+index e7fe22b..5a101c1 100644
+--- a/src/core/src/math/projection/mod.rs
++++ b/src/core/src/math/projection/mod.rs
+@@ -621,30 +621,25 @@ impl Projection for ProjectionType {
+ use al_core::shader::UniformType;
+ use al_core::WebGlContext;
+ use web_sys::WebGlUniformLocation;
++impl ProjectionType {
++    // Keep shader dispatch and the choice of ray-tracing geometry in sync.
++    pub(crate) fn shader_id(&self) -> Option<i32> {
++        match self {
++            Self::Tan(_) => Some(0),
++            Self::Stg(_) => Some(1),
++            Self::Sin(_) => Some(2),
++            Self::Zea(_) => Some(3),
++            Self::Ait(_) => Some(4),
++            Self::Mol(_) => Some(5),
++            Self::Mer(_) => Some(6),
++            _ => None,
++        }
++    }
++}
++
+ impl UniformType for ProjectionType {
+     fn uniform(gl: &WebGlContext, location: Option<&WebGlUniformLocation>, value: &Self) {
+-        match value {
+-            // Zenithal projections
+-            /* TAN,      Gnomonic projection        */
+-            ProjectionType::Tan(_) => gl.uniform1i(location, 0),
+-            /* STG,	     Stereographic projection   */
+-            ProjectionType::Stg(_) => gl.uniform1i(location, 1),
+-            /* SIN,	     Orthographic		        */
+-            ProjectionType::Sin(_) => gl.uniform1i(location, 2),
+-            /* ZEA,	     Equal-area 		        */
+-            ProjectionType::Zea(_) => gl.uniform1i(location, 3),
+-
+-            // Pseudo-cylindrical projections
+-            /* AIT,      Aitoff                     */
+-            ProjectionType::Ait(_) => gl.uniform1i(location, 4),
+-            // MOL,      Mollweide                  */
+-            ProjectionType::Mol(_) => gl.uniform1i(location, 5),
+-
+-            // Cylindrical projections
+-            // MER,      Mercator                   */
+-            ProjectionType::Mer(_) => gl.uniform1i(location, 6),
+-            _ => gl.uniform1i(location, 6),
+-        }
++        gl.uniform1i(location, value.shader_id().unwrap_or(6));
+     }
+ }
+ 
+diff --git a/src/core/src/renderable/hips/raytracing.rs b/src/core/src/renderable/hips/raytracing.rs
+index 9819cdd..e26bdc8 100644
+--- a/src/core/src/renderable/hips/raytracing.rs
++++ b/src/core/src/renderable/hips/raytracing.rs
+@@ -10,6 +10,16 @@ pub trait RayTracingProjection {
+ }
+ 
+ fn create_vertices_array(proj: &ProjectionType) -> (Vec<f32>, Vec<u16>) {
++    if proj.shader_id().is_some() {
++        // A single screen triangle. Keep the same attributes as the mesh fallback.
++        return (
++            vec![
++                -1.0, -1.0, 0.0, 0.0, 0.0, 3.0, -1.0, 0.0, 0.0, 0.0, -1.0, 3.0, 0.0, 0.0, 0.0,
++            ],
++            vec![0, 1, 2],
++        );
++    }
++
+     let Triangulation { vertices, idx } = Triangulation::build(proj.get_area());
+ 
+     let vertices = vertices
+@@ -186,8 +196,36 @@ mod tests {
+     use cgmath::Vector2;
+ 
+     #[test]
+-    fn ait_mesh_samples_the_direction_at_each_interior_vertex() {
+-        let projection = ProjectionType::Ait(mapproj::pseudocyl::ait::Ait::new());
++    fn shader_projections_cover_the_screen_with_one_triangle() {
++        use mapproj::{
++            cylindrical::mer::Mer,
++            pseudocyl::{ait::Ait, mol::Mol},
++            zenithal::{sin::Sin, stg::Stg, tan::Tan, zea::Zea},
++        };
++        let projections = [
++            ProjectionType::Tan(Tan::new()),
++            ProjectionType::Stg(Stg::new()),
++            ProjectionType::Sin(Sin::new()),
++            ProjectionType::Zea(Zea::new()),
++            ProjectionType::Ait(Ait::new()),
++            ProjectionType::Mol(Mol::new()),
++            ProjectionType::Mer(Mer::new()),
++        ];
++        for (id, projection) in projections.iter().enumerate() {
++            assert_eq!(projection.shader_id(), Some(id as i32));
++            let (vertices, indices) = create_vertices_array(projection);
++            assert_eq!(indices, [0, 1, 2]);
++            assert_eq!(vertices.len(), 15);
++            assert_eq!(&vertices[0..2], &[-1.0, -1.0]);
++            assert_eq!(&vertices[5..7], &[3.0, -1.0]);
++            assert_eq!(&vertices[10..12], &[-1.0, 3.0]);
++        }
++    }
++
++    #[test]
++    fn fallback_mesh_samples_directions_at_interior_vertices() {
++        let projection = ProjectionType::Car(mapproj::cylindrical::car::Car::new());
++        assert_eq!(projection.shader_id(), None);
+         let (vertices, _) = create_vertices_array(&projection);
+         let mut checked = 0;
+         for vertex in vertices.as_chunks::<5>().0 {
+diff --git a/src/core/src/renderable/hips/d2/mod.rs b/src/core/src/renderable/hips/d2/mod.rs
+index 81e34d8..45f9606 100644
+--- a/src/core/src/renderable/hips/d2/mod.rs
++++ b/src/core/src/renderable/hips/d2/mod.rs
+@@ -828,6 +828,7 @@ impl HiPS2D {
+                     .attach_uniforms_from(&self.buffer)
+                     // send the cmap appart from the color config
+                     .attach_uniforms_with_params_from(cfg, colormaps)
++                    .attach_uniform("u_proj", &proj.shader_id().unwrap_or(-1))
+                     .attach_uniform("model", &w2v)
+                     .attach_uniform("current_time", &utils::get_current_time())
+                     .attach_uniform(
+diff --git a/src/core/src/renderable/mod.rs b/src/core/src/renderable/mod.rs
+index d35dca9..a91f6ed 100644
+--- a/src/core/src/renderable/mod.rs
++++ b/src/core/src/renderable/mod.rs
+@@ -129,11 +129,8 @@ impl Layers {
+         let ids = HashMap::new();
+         let layers = Vec::new();
+ 
+-        // - The raytracer is a mesh covering the view. Each pixel of this mesh
+-        //   is unprojected to get its (ra, dec). Then we query ang2pix to get
+-        //   the HEALPix cell in which it is located.
+-        //   We get the texture from this cell and draw the pixel
+-        //   This mode of rendering is used for big FoVs
++        // For wide fields use a screen triangle, or a mesh if the projection
++        // has no fragment-shader inverse.
+         let raytracer = RayTracer::new(gl, projection)?;
+         let gl = gl.clone();
+ 
+@@ -254,6 +251,7 @@ impl Layers {
+             get_backgroundcolor_shader(&self.gl, shaders)?
+                 .bind(&self.gl)
+                 .attach_uniforms_from(camera)
++                .attach_uniform("u_proj", &projection.shader_id().unwrap_or(-1))
+                 .attach_uniform("color", &self.background_color)
+                 .bind_vertex_array_object_ref(vao)
+                 .draw_elements_with_i32(
+diff --git a/src/glsl/webgl2/hips/raytracer/backcolor.frag b/src/glsl/webgl2/hips/raytracer/backcolor.frag
+index c2b8c78..141c1db 100644
+--- a/src/glsl/webgl2/hips/raytracer/backcolor.frag
++++ b/src/glsl/webgl2/hips/raytracer/backcolor.frag
+@@ -2,10 +2,13 @@
+ precision highp float;
+ precision highp int;
+ 
++in vec2 out_clip_pos;
+ out vec4 out_frag_color;
++#include ./domain.glsl;
+ 
+ uniform vec3 color;
+ 
+ void main() {
++    projection_domain(out_clip_pos);
+     out_frag_color = vec4(color, 1.0);
+ }
+\ No newline at end of file
+diff --git a/src/glsl/webgl2/hips/raytracer/backcolor.vert b/src/glsl/webgl2/hips/raytracer/backcolor.vert
+index af92c81..8dd393d 100644
+--- a/src/glsl/webgl2/hips/raytracer/backcolor.vert
++++ b/src/glsl/webgl2/hips/raytracer/backcolor.vert
+@@ -3,10 +3,14 @@ precision highp float;
+ precision highp int;
+ 
+ layout (location = 0) in vec2 pos_clip_space;
+-
+ uniform vec2 ndc_to_clip;
+ uniform float czf;
++uniform int u_proj;
++out vec2 out_clip_pos;
+ 
+ void main() {
+-    gl_Position = vec4(pos_clip_space / (ndc_to_clip * czf), 0.0, 1.0);
+-}
+\ No newline at end of file
++    vec2 scale = ndc_to_clip * czf;
++    vec2 ndc = u_proj < 0 ? pos_clip_space / scale : pos_clip_space;
++    gl_Position = vec4(ndc, 0.0, 1.0);
++    out_clip_pos = ndc * scale;
++}
+diff --git a/src/glsl/webgl2/hips/raytracer/domain.glsl b/src/glsl/webgl2/hips/raytracer/domain.glsl
+new file mode 100644
+index 0000000..cbe262a
+--- /dev/null
++++ b/src/glsl/webgl2/hips/raytracer/domain.glsl
+@@ -0,0 +1,16 @@
++uniform int u_proj;
++
++// The four circular projections share the same clip disc. Express 1 - r²
++// as a difference of squares to retain the distance to the rim near a pole.
++float projection_domain(vec2 p) {
++    vec2 a = abs(p);
++    float hi = max(a.x, a.y);
++    float lo = min(a.x, a.y);
++    float h = (1.0 - hi) * (1.0 + hi) - lo * lo;
++    if (u_proj >= 2 && u_proj <= 5) {
++        if (h < 0.0) discard;
++    } else if (u_proj >= 0 && hi > 1.0) {
++        discard;
++    }
++    return h;
++}
+diff --git a/src/glsl/webgl2/hips/raytracer/inverse.glsl b/src/glsl/webgl2/hips/raytracer/inverse.glsl
+new file mode 100644
+index 0000000..721105a
+--- /dev/null
++++ b/src/glsl/webgl2/hips/raytracer/inverse.glsl
+@@ -0,0 +1,50 @@
++#include ./domain.glsl;
++
++uniform mat3 model;
++
++// Clip-to-view inverse. The caller normalizes after rotating to the HiPS frame.
++vec3 unproject_ray(vec2 p) {
++    float h = projection_domain(p);
++    vec2 q = vec2(-p.x, p.y);
++    if (u_proj == 0) { // TAN
++        return vec3(PI * q, 1.0);
++    }
++    if (u_proj == 1) { // STG
++        return vec3(PI * q, 1.0 - 0.25 * PI * PI * dot(q, q));
++    }
++    if (u_proj == 2) { // SIN
++        return vec3(q, sqrt(h));
++    }
++    if (u_proj == 3) { // ZEA
++        return vec3(2.0 * sqrt(h) * q, 2.0 * h - 1.0);
++    }
++    if (u_proj == 4) { // AIT (Hammer)
++        float s = sqrt(1.0 + h);
++        float k = q.x * s;
++        // h and k are cos(latitude) times cos/sin of half the longitude.
++        float c = length(vec2(h, k));
++        if (c == 0.0) return vec3(0.0, p.y, 0.0);
++        return vec3(2.0 * h * k / c, p.y * s, (h*h - k*k) / c);
++    }
++    if (u_proj == 5) { // MOL
++        float y = abs(p.y);
++        float c = sqrt((1.0 - y) * (1.0 + y));
++        if (c == 0.0) return vec3(0.0, p.y, 0.0);
++        float lon = PI * q.x / c;
++        // Evaluate 1 - |sin(latitude)| directly. Use the small-c series
++        // for asin(c) - c*sqrt(1-c*c) to avoid cancellation at either pole.
++        float t = c*c;
++        float gap = (2.0 / PI) * (c < 0.25
++            ? c*t * (2.0/3.0 + t * (1.0/5.0 + t * (3.0/28.0 + t * 5.0/72.0)))
++            : atan(c, y) - c*y);
++        float r = sqrt(gap * (2.0 - gap));
++        return vec3(r * sin(lon), sign(p.y) * (1.0 - gap), r * cos(lon));
++    }
++    // MER
++    return vec3(sin(PI * q.x), sinh(PI * q.y), cos(PI * q.x));
++}
++
++vec3 survey_ray() {
++    if (u_proj < 0) return normalize(frag_pos);
++    return normalize(model * unproject_ray(out_clip_pos));
++}
+diff --git a/src/glsl/webgl2/hips/raytracer/utils.glsl b/src/glsl/webgl2/hips/raytracer/utils.glsl
+index 49ec419..0711c9b 100644
+--- a/src/glsl/webgl2/hips/raytracer/utils.glsl
++++ b/src/glsl/webgl2/hips/raytracer/utils.glsl
+@@ -1,3 +1,5 @@
++#include ./inverse.glsl;
++
+ vec3 xyz2uv(vec3 xyz) {
+     HashDxDy result = hash_with_dxdy(0, xyz.zxy);
+ 
+diff --git a/src/glsl/webgl2/hips/raytracer/raytracer.vert b/src/glsl/webgl2/hips/raytracer/raytracer.vert
+index c44a21a..d1cbdd5 100644
+--- a/src/glsl/webgl2/hips/raytracer/raytracer.vert
++++ b/src/glsl/webgl2/hips/raytracer/raytracer.vert
+@@ -11,12 +11,15 @@ out vec3 frag_pos;
+ uniform vec2 ndc_to_clip;
+ uniform float czf;
+ uniform mat3 model;
++uniform int u_proj;
+ 
+ void main() {
+-    vec2 uv = pos_clip_space * 0.5 + 0.5;
+-
+     frag_pos = model * pos_world_space;
+-
+-    gl_Position = vec4(pos_clip_space / (ndc_to_clip * czf), 0.0, 1.0);
+-    out_clip_pos = pos_clip_space;
+-}
+\ No newline at end of file
++    if (u_proj < 0) {
++        gl_Position = vec4(pos_clip_space / (ndc_to_clip * czf), 0.0, 1.0);
++        out_clip_pos = pos_clip_space;
++    } else {
++        gl_Position = vec4(pos_clip_space, 0.0, 1.0);
++        out_clip_pos = pos_clip_space * ndc_to_clip * czf;
++    }
++}
+diff --git a/src/glsl/webgl2/hips/raytracer/u8.frag b/src/glsl/webgl2/hips/raytracer/u8.frag
+index f233827..d0c4d35 100644
+--- a/src/glsl/webgl2/hips/raytracer/u8.frag
++++ b/src/glsl/webgl2/hips/raytracer/u8.frag
+@@ -27,7 +27,7 @@ uniform float opacity;
+ #include ./utils.glsl;
+ 
+ void main() {
+-    vec3 uv = xyz2uv(normalize(frag_pos));
++    vec3 uv = xyz2uv(survey_ray());
+ 
+     uv.y = 1.0 - uv.y;
+     vec4 c = uvw2c_u8(uv);
+diff --git a/src/glsl/webgl2/hips/raytracer/i16.frag b/src/glsl/webgl2/hips/raytracer/i16.frag
+index f7c860f..c85e165 100644
+--- a/src/glsl/webgl2/hips/raytracer/i16.frag
++++ b/src/glsl/webgl2/hips/raytracer/i16.frag
+@@ -25,7 +25,7 @@ uniform float opacity;
+ #include ./utils.glsl;
+ 
+ void main() {
+-    vec3 uv = xyz2uv(normalize(frag_pos));
++    vec3 uv = xyz2uv(survey_ray());
+ 
+     uv.y = 1.0 - uv.y;
+     vec4 c = uvw2c_i16(uv);
+diff --git a/src/glsl/webgl2/hips/raytracer/i32.frag b/src/glsl/webgl2/hips/raytracer/i32.frag
+index c2c8cc3..dbf2298 100644
+--- a/src/glsl/webgl2/hips/raytracer/i32.frag
++++ b/src/glsl/webgl2/hips/raytracer/i32.frag
+@@ -27,7 +27,7 @@ uniform float opacity;
+ #include ./../color.glsl;
+ 
+ void main() {
+-    vec3 uv = xyz2uv(normalize(frag_pos));
++    vec3 uv = xyz2uv(survey_ray());
+ 
+     uv.y = 1.0 - uv.y;
+     vec4 c = uvw2c_i32(uv);
+diff --git a/src/glsl/webgl2/hips/raytracer/f32.frag b/src/glsl/webgl2/hips/raytracer/f32.frag
+index 32dacda..8053d8f 100644
+--- a/src/glsl/webgl2/hips/raytracer/f32.frag
++++ b/src/glsl/webgl2/hips/raytracer/f32.frag
+@@ -30,7 +30,7 @@ struct TileColor {
+ #include ./utils.glsl;
+ 
+ void main() {
+-    vec3 uv = xyz2uv(normalize(frag_pos));
++    vec3 uv = xyz2uv(survey_ray());
+ 
+     uv.y = 1.0 - uv.y;
+     vec4 c = uvw2c_f32(uv);
+diff --git a/src/glsl/webgl2/hips/raytracer/rgba.frag b/src/glsl/webgl2/hips/raytracer/rgba.frag
+index 94c0ce7..ea21fd7 100644
+--- a/src/glsl/webgl2/hips/raytracer/rgba.frag
++++ b/src/glsl/webgl2/hips/raytracer/rgba.frag
+@@ -26,7 +26,7 @@ uniform float opacity;
+ uniform vec4 no_tile_color;
+ 
+ void main() {
+-    vec3 uv = xyz2uv(normalize(frag_pos));
++    vec3 uv = xyz2uv(survey_ray());
+     vec4 c = uvw2c_rgba(uv);
+ 
+     //c = mix(c, no_tile_color, tile.empty);
+diff --git a/src/glsl/webgl2/hips/raytracer/rgba2cmap.frag b/src/glsl/webgl2/hips/raytracer/rgba2cmap.frag
+index ef05ff0..b590d60 100644
+--- a/src/glsl/webgl2/hips/raytracer/rgba2cmap.frag
++++ b/src/glsl/webgl2/hips/raytracer/rgba2cmap.frag
+@@ -26,7 +26,7 @@ uniform sampler2DArray tex;
+ #include ./utils.glsl;
+ 
+ void main() {
+-    vec3 uv = xyz2uv(normalize(frag_pos));
++    vec3 uv = xyz2uv(survey_ray());
+     vec4 c = uvw2cmap_rgba(uv);
+ 
+     out_frag_color = c;
+diff --git a/tests/allsky-direction.spec.ts b/tests/allsky-direction.spec.ts
+new file mode 100644
+index 0000000..0579897
+--- /dev/null
++++ b/tests/allsky-direction.spec.ts
+@@ -0,0 +1,89 @@
++import { test, expect } from "@playwright/test";
++import { readFileSync } from "node:fs";
++import { resolve, dirname } from "node:path";
++
++function shader(name: string): string {
++  return readFileSync(name, "utf8").replace(/^#include (.+);$/gm, (_, path) =>
++    shader(resolve(dirname(name), path)),
++  );
++}
++
++test("the all-sky ray and background follow the projection at pixel centres", async ({ page }) => {
++  const root = "src/glsl/webgl2/hips/raytracer/";
++  const source = shader(root + "rgba.frag");
++  const direction = source.match(/vec3 uv = xyz2uv\((.+)\);/)![1];
++  // Read the ray before the HEALPix lookup, independently of any HiPS server.
++  const diagnostic =
++    source.slice(0, source.lastIndexOf("void main()")) +
++    "void main(){out_frag_color=vec4(0.5+0.5*" +
++    direction +
++    ",1.0);}";
++  const pairs = [
++    [shader(root + "raytracer.vert"), diagnostic],
++    [shader(root + "backcolor.vert"), shader(root + "backcolor.frag")],
++  ];
++  const [images, backgrounds] = await page.evaluate(
++    (pairs) =>
++      pairs.map(([vertex, fragment]) => {
++        const gl = document.createElement("canvas").getContext("webgl2")!;
++        const p = gl.createProgram()!;
++        function attach(type: number, code: string) {
++          const s = gl.createShader(type)!;
++          gl.shaderSource(s, code);
++          gl.compileShader(s);
++          if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s)!);
++          gl.attachShader(p, s);
++        }
++        attach(gl.VERTEX_SHADER, vertex);
++        attach(gl.FRAGMENT_SHADER, fragment);
++        gl.linkProgram(p);
++        if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)!);
++        gl.useProgram(p);
++        gl.viewport(0, 0, 5, 5);
++        gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
++        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
++        gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
++        gl.enableVertexAttribArray(0);
++        gl.vertexAttrib3f(1, 0, 0, 1);
++        const loc = (name: string) => gl.getUniformLocation(p, name);
++        gl.uniformMatrix3fv(loc("model"), false, [1, 0, 0, 0, 1, 0, 0, 0, 1]);
++        gl.uniform1f(loc("czf"), 1);
++        gl.uniform2f(loc("ndc_to_clip"), 1.2, 1.2);
++        return Array.from({ length: 7 }, (_, id) => {
++          gl.uniform1i(loc("u_proj"), id);
++          gl.clear(gl.COLOR_BUFFER_BIT);
++          gl.drawArrays(gl.TRIANGLES, 0, 3);
++          const data = new Uint8Array(5 * 5 * 4);
++          gl.readPixels(0, 0, 5, 5, gl.RGBA, gl.UNSIGNED_BYTE, data);
++          if (gl.getError() !== gl.NO_ERROR) throw Error("Read failed");
++          return [...data];
++        });
++      }),
++    pairs,
++  );
++  const x = 0.96;
++  const h = 1 - x * x;
++  const t = Math.PI * x;
++  const horizontal = [
++    Math.atan(t),
++    2 * Math.atan(t / 2),
++    Math.asin(x),
++    2 * Math.asin(x),
++    2 * Math.atan2(x * Math.sqrt(1 + h), h),
++    t,
++    t,
++  ];
++  for (const [id, pixels] of images.entries()) {
++    const lon = horizontal[id];
++    const expected = [-Math.sin(lon), 0, Math.cos(lon)];
++    for (const [k, v] of expected.entries())
++      expect(Math.abs((2 * pixels[56 + k]) / 255 - 1 - v)).toBeLessThan(0.009);
++    expect(pixels[3]).toBe(id >= 2 && id <= 5 ? 0 : 255);
++    expect(pixels[51]).toBe(255);
++    for (let i = 3; i < 100; i += 4) expect(backgrounds[id][i]).toBe(pixels[i]);
++    if (id === 4 || id === 5) {
++      expect(pixels[89]).toBeGreaterThan(250);
++      expect(pixels[9]).toBeLessThan(5);
++    }
++  }
++});

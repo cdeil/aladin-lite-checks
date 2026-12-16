@@ -82,6 +82,14 @@ middle half of batch means in milliseconds per operation. Compare the spread and
 unchanged TAN and STG controls before interpreting small timing differences.
 Neither timing measures application frame rate.
 
+## Per-pixel alternative
+
+[Compare the rim mesh with a per-pixel inverse](https://cdeil.github.io/aladin-lite-checks/checks/pixel-rays/#polar-south).
+That check reads directions back from WebGL2 and measures each method over its
+own covered pixels. Its adjacent-pixel orientation test can cross triangle
+boundaries. Here we count reversals of indexed triangles. The two diagnostics
+can disagree even when they use the same mesh.
+
 ## Reproduce
 
 After [recording the inputs](../../tools/capture/README.md#compare-all-seven-projections),

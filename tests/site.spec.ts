@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import {capture} from './capture.ts';
 
 async function openCheck(page: Page, query = '') {
   await page.goto(`/checks/hips-rim/${query}`);
@@ -65,15 +66,48 @@ test('a narrow screen retains both captures and interactive controls', async ({p
   await expect(page.locator('#shot-after')).toBeVisible();
   const output = process.env.ALADIN_CHECKS_SCREENSHOTS;
   if (output) {
-    await page.screenshot({path: `${output}/mobile-polar.png`, fullPage: true});
+    await capture(page, `${output}/mobile-polar.png`);
     await page.setViewportSize({width: 1440, height: 1040});
     await openCheck(page);
     await page.locator('#shot-after').evaluate(async image => {
       if (image instanceof HTMLImageElement) await image.decode();
     });
-    await page.screenshot({path: `${output}/desktop.png`, fullPage: true});
+    await capture(page, `${output}/desktop.png`);
     await page.goto('/');
     await expect(page.locator('#feature-preview')).toBeVisible();
-    await page.screenshot({path: `${output}/index.png`, fullPage: true});
+    await capture(page, `${output}/index.png`);
+  }
+});
+
+test('all eight checks are reachable from the gallery with local previews', async ({page}) => {
+  const issues: string[] = [];
+  page.on('pageerror', err => issues.push(err.message));
+  page.on('response', r => {if (r.status()>=400) issues.push(r.url());});
+  await page.goto('/');
+  await expect(page.locator('.feature')).toHaveCount(8);
+  await expect(page.locator('#rays-preview strong')).toHaveText(['6.8 px','0.4 px','0.1 px']);
+  await expect(page.locator('#render-preview dd')).toHaveText(['387 → 152','379 → 150']);
+  const output = process.env.ALADIN_CHECKS_SCREENSHOTS;
+  for (const width of [1440,1024,390,320]) {
+    await page.setViewportSize({width,height:900});
+    await expect(page.locator('#mesh-preview')).toBeVisible();
+    await expect(page.locator('#trim-preview')).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    if (output) await capture(page, output+'/home-'+width+'.png');
+  }
+  for (const path of ['pixel-rays/#rim-north-east','grid-zoom/','render-cost/']) {
+    await page.locator('a.feature[href="./checks/'+path+'"]').click();
+    expect(new URL(page.url()).pathname+new URL(page.url()).hash).toBe('/checks/'+path);
+    await expect(page.getByRole('heading',{level:1})).toBeVisible();
+    await page.getByRole('link',{name:'All checks'}).click();
+  }
+  expect(issues).toEqual([]);
+});
+
+test('both mesh comparisons use the same rim control', async ({page}) => {
+  for (const pageName of ['hips-rim','projection-mesh']) {
+    await page.goto('/checks/'+pageName+'/?case=control');
+    await expect(page.getByRole('button',{name:'Rim control'})).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('#case-description')).toContainText('0.9734');
   }
 });

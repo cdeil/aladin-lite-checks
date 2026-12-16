@@ -1,8 +1,17 @@
 # Aladin Lite Checks
 
 [Open the checks](https://cdeil.github.io/aladin-lite-checks/) to compare matched
-WebKit captures and inspect the underlying measurements. The skies are synthetic.
+browser captures and inspect the underlying measurements. The skies are synthetic.
 
+- [One sky ray per pixel](https://cdeil.github.io/aladin-lite-checks/checks/pixel-rays/#rim-north-east)
+  compares two meshes and a per-pixel inverse on seven projections. Follow
+  [a polar source](https://cdeil.github.io/aladin-lite-checks/checks/pixel-rays/#polar-south)
+  or compare the spread in [two timing runs](https://cdeil.github.io/aladin-lite-checks/checks/pixel-rays/#timing).
+- [Four layers, one draw](https://cdeil.github.io/aladin-lite-checks/checks/render-cost/)
+  compares offscreen WebGL2 and WebGPU rendering time, accuracy and board energy.
+- [Why does the grid jump?](https://cdeil.github.io/aladin-lite-checks/checks/grid-zoom/)
+  reproduces a declination label in [#379](https://github.com/cds-astro/aladin-lite/issues/379)
+  that seems to move across the centre as the grid spacing changes.
 - [HiPS at the poles and rim](https://cdeil.github.io/aladin-lite-checks/checks/projection-mesh/?case=polar-south)
   compares two mesh designs in seven projections, including [near-pole coverage](https://cdeil.github.io/aladin-lite-checks/checks/projection-mesh/#poles)
   and [switch timing, draw timing and buffer sizes](https://cdeil.github.io/aladin-lite-checks/#cost).
@@ -38,9 +47,16 @@ The build produces a static site in `dist/`. Set `ALADIN_CHECKS_BUILD_DIR` to pl
 
 ## Reproduce the measurements
 
-The recorded browser inputs live in `public/checks/<name>/captures/`. Follow the
-[mesh capture steps](tools/capture/README.md), [tile fallback steps](tools/tile-fallback/README.md)
-[spectral label steps](tools/spectral-labels/README.md) or [trimmed cube steps](tools/trimmed-cube/README.md) to reproduce them from source.
+The [pixel-ray recipe](tools/pixel-rays/README.md) rebuilds the viewer, captures
+the images and includes a separate timing replay. The
+[render cost method](tools/bench/METHOD.md) describes the offscreen workloads.
+The [grid zoom recipe](tools/grid-zoom/README.md) captures all four views in
+one screenshot.
+
+For the other checks, follow the [mesh capture steps](tools/capture/README.md),
+[tile fallback steps](tools/tile-fallback/README.md),
+[spectral label steps](tools/spectral-labels/README.md) or
+[trimmed cube steps](tools/trimmed-cube/README.md).
 The two mesh comparisons share the same [analytic projections](checks/hips-rim/method.md)
 and [viewer](checks/hips-rim/viewer.ts). The [projection mesh method](checks/projection-mesh/method.md)
 describes the coverage, accuracy and cost measurements.

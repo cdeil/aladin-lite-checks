@@ -1,0 +1,325 @@
+diff --git a/src/core/src/math/angle.rs b/src/core/src/math/angle.rs
+index a234c71..4c05933 100644
+--- a/src/core/src/math/angle.rs
++++ b/src/core/src/math/angle.rs
+@@ -190,8 +190,6 @@ where
+     }
+ }
+ 
+-use al_api::angle::Format;
+-
+ #[derive(Clone, Copy, Debug, Eq, Hash, Deserialize)]
+ #[serde(rename_all = "camelCase")]
+ #[repr(C)]
+@@ -555,8 +553,7 @@ where
+ #[derive(PartialEq, Eq, Clone, Copy, Debug, Hash, Deserialize)]
+ pub enum AngleFormatter {
+     Sexagesimal {
+-        /// Number of digit of precision for the unit value
+-        /// (interpreted as hours or degrees depending of the hours boolean field)
++        /// Number of decimal places in the equivalent decimal degree label
+         prec: u8,
+         /// Whether a '+' is added
+         plus: bool,
+@@ -579,25 +576,37 @@ use std::fmt::Display;
+ impl Display for Angle<f64> {
+     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+         match self.fmt {
+-            AngleFormatter::Sexagesimal {
+-                mut prec,
+-                plus,
+-                hours,
+-            } => {
+-                let unit = if hours {
+-                    // to preserve the same angular precision the new prec is p+log10​(15) ≈ p+1.18 < p+2
+-                    prec += 2;
++            AngleFormatter::Sexagesimal { prec, plus, hours } => {
++                // Round in the last displayed field. Rounding decimal degrees
++                // first gives the same -59.3 label to both -59°15′ and -59°20′.
++                let value = if hours {
+                     self.to_hours()
+                 } else {
+                     self.to_degrees()
+                 };
+-                // Round at a specific number of digit of precision
+-                let pw = 10.0_f64.powi(prec as i32);
+-                let unit = (unit * pw).round() / pw;
+-
+-                // Format the unit value to sexagesimal.
+-                // The precision 8 corresponds to the formatting: deg/hour min sec.ddd
+-                write!(f, "{}", Format::toSexagesimal(unit, 8, plus))
++                let sign = if value < 0.0 {
++                    "-"
++                } else if plus {
++                    "+"
++                } else {
++                    ""
++                };
++                // A degree is 240 seconds of time or 3600 arcseconds.
++                let digits = prec.saturating_sub(if hours { 2 } else { 3 }).clamp(3, 8) as usize;
++                let scale = 10_u64.pow(digits as u32);
++                let ticks = (value.abs() * (3600 * scale) as f64).round() as u64;
++                let whole = ticks / scale;
++                let mut major = whole / 3600;
++                if hours {
++                    major %= 24;
++                }
++                write!(
++                    f,
++                    "{sign}{major:02} {:02} {:02}.{:0digits$}",
++                    whole / 60 % 60,
++                    whole % 60,
++                    ticks % scale
++                )
+             }
+             AngleFormatter::Decimal { prec } => {
+                 write!(f, "{:.1$}°", self.to_degrees(), prec as usize)
+diff --git a/src/core/src/renderable/grid/mod.rs b/src/core/src/renderable/grid/mod.rs
+index 3dd2dfe..10f2ba8 100644
+--- a/src/core/src/renderable/grid/mod.rs
++++ b/src/core/src/renderable/grid/mod.rs
+@@ -198,71 +198,24 @@ impl ProjetedGrid {
+         if self.enabled {
+             let fov = camera.get_field_of_view();
+             let bbox = fov.get_bounding_box();
+-            //let max_dim_px = camera.get_width().max(camera.get_height()) as f64;
+-            //let step_line_px = max_dim_px * 0.15;
+-
+             let aspect = camera.get_aspect() as f64;
+ 
+-            // update meridians
+-            self.meridians = {
+-                // Select the good step with a binary search
+-                let step_lon_precised = bbox.get_lon_size() * 0.15;
+-                let step_lon = select_fixed_step(step_lon_precised);
+-
+-                let decimal_lon_prec = step_lon.to_degrees().log10().abs().ceil() as u8;
+-
+-                // Add meridians
+-                let start_lon = bbox.lon_min() - (bbox.lon_min() % step_lon);
+-                let mut stop_lon = bbox.lon_max();
+-                if bbox.all_lon() {
+-                    stop_lon += 1e-3;
+-                }
+-
+-                let mut meridians = vec![];
+-                let mut lon = start_lon;
+-                while lon < stop_lon {
+-                    if let Some(p) = meridian::get_intersecting_meridian(
+-                        lon,
+-                        camera,
+-                        projection,
+-                        self.fmt,
+-                        decimal_lon_prec,
+-                    ) {
+-                        meridians.push(p);
+-                    }
+-                    lon += step_lon;
+-                }
+-                meridians
+-            };
+-
+-            self.parallels = {
+-                let step_lat_precised = aspect * bbox.get_lat_size() * 0.15;
+-                let step_lat = select_fixed_step(step_lat_precised);
+-
+-                let decimal_lat_prec = step_lat.to_degrees().log10().abs().ceil() as u8;
+-
+-                let mut start_lat = bbox.lat_min() - (bbox.lat_min() % step_lat);
+-                if start_lat == -HALF_PI {
+-                    start_lat += step_lat;
+-                }
+-                let stop_lat = bbox.lat_max();
+-                let mut lat = start_lat;
+-
+-                let mut parallels = vec![];
+-                while lat < stop_lat {
+-                    if let Some(p) = parallel::get_intersecting_parallel(
+-                        lat,
+-                        camera,
+-                        projection,
+-                        self.fmt,
+-                        decimal_lat_prec,
+-                    ) {
+-                        parallels.push(p);
+-                    }
+-                    lat += step_lat;
+-                }
+-                parallels
+-            };
++            let step_lon = select_fixed_step(bbox.get_lon_size() * 0.15);
++            let lon_prec = decimal_precision(step_lon);
++            self.meridians = grid_angles(bbox.get_lon(), step_lon)
++                .filter_map(|lon| {
++                    meridian::get_intersecting_meridian(lon, camera, projection, self.fmt, lon_prec)
++                })
++                .collect();
++
++            let step_lat = select_fixed_step(aspect * bbox.get_lat_size() * 0.15);
++            let lat_prec = decimal_precision(step_lat);
++            self.parallels = grid_angles(bbox.get_lat(), step_lat)
++                .filter(|lat| lat.abs() < HALF_PI)
++                .filter_map(|lat| {
++                    parallel::get_intersecting_parallel(lat, camera, projection, self.fmt, lat_prec)
++                })
++                .collect();
+ 
+             // update the line buffers
+             let paths = self
+@@ -313,66 +266,56 @@ impl ProjetedGrid {
+     }
+ }
+ 
+-const GRID_STEPS: &[f64] = &[
+-    0.0000000000048481367,
+-    0.000000000009696274,
+-    0.000000000024240685,
+-    0.000000000048481369,
+-    0.000000000096962737,
+-    0.00000000024240683,
+-    0.00000000048481364,
+-    0.0000000009696274,
+-    0.0000000024240686,
+-    0.000000004848138,
+-    0.000000009696275,
+-    0.000000024240685,
+-    0.00000004848138,
+-    0.00000009696275,
+-    0.00000024240687,
+-    0.0000004848138,
+-    0.0000009696275,
+-    0.0000024240686,
+-    0.000004848138,
+-    0.000009696275,
+-    0.000024240685,
+-    0.000048481369,
+-    0.000072722055,
+-    0.00014544412,
+-    0.00029088823,
+-    0.00058177644,
+-    0.0014544412,
+-    0.0029088823,
+-    0.004363324,
+-    0.008726647,
+-    0.017453293,
+-    0.034906586,
+-    0.08726647,
+-    0.17453293,
+-    0.34906585,
+-    std::f64::consts::FRAC_PI_6,
++// Rounded radians accumulate a visible offset over many small intervals.
++// Select in arcseconds and convert only the chosen step to radians.
++const STEPS_ARCSEC: &[f64] = &[
++    1e-6, 2e-6, 5e-6, 1e-5, 2e-5, 5e-5, 1e-4, 2e-4, 5e-4, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05,
++    0.1, 0.2, 0.5, 1., 2., 5., 10., 15., 30., 60., 120., 300., 600., 900., 1800., 3600., 7200.,
++    18000., 36000., 72000., 108000.,
+ ];
+ 
+ fn select_fixed_step(fov: f64) -> f64 {
+-    match GRID_STEPS.binary_search_by(|v| {
+-        v.partial_cmp(&fov)
+-            .expect("Couldn't compare values, maybe because the fov given is NaN")
+-    }) {
+-        Ok(idx) => GRID_STEPS[idx],
+-        Err(idx) => {
+-            if idx == 0 {
+-                GRID_STEPS[0]
+-            } else if idx == GRID_STEPS.len() {
+-                GRID_STEPS[idx - 1]
+-            } else {
+-                let a = GRID_STEPS[idx];
+-                let b = GRID_STEPS[idx - 1];
+-
+-                if a - fov > fov - b {
+-                    b
+-                } else {
+-                    a
+-                }
+-            }
+-        }
++    let desired = fov.to_degrees() * 3600.0;
++    let i = STEPS_ARCSEC.partition_point(|&step| step < desired);
++    let lo = STEPS_ARCSEC[i.saturating_sub(1)];
++    let hi = STEPS_ARCSEC[i.min(STEPS_ARCSEC.len() - 1)];
++    let step = if hi - desired > desired - lo { lo } else { hi };
++    (step / 3600.0).to_radians()
++}
++
++// Round decimal labels to at most half a percent of a grid interval.
++fn decimal_precision(step: f64) -> u8 {
++    (100.0 / step.to_degrees()).log10().ceil() as u8
++}
++
++// Select a half-open range of signed tick indices. Repeated addition can miss
++// zero, which must be exact for the equator's great-circle intersection.
++fn grid_angles(bounds: std::ops::Range<f64>, step: f64) -> impl Iterator<Item = f64> {
++    let first = (bounds.start / step).ceil() as i64;
++    let end = (bounds.end / step).ceil() as i64;
++    (first..end).map(move |i| i as f64 * step)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn grid_angles_include_zero_once() {
++        let step = select_fixed_step(0.25_f64.to_radians());
++        let angles = grid_angles((-0.81_f64).to_radians()..0.42_f64.to_radians(), step);
++        assert_eq!(
++            angles.collect::<Vec<_>>(),
++            [-3.0 * step, -2.0 * step, -step, 0.0, step]
++        );
++        let step = select_fixed_step(30_f64.to_radians());
++        assert_eq!(grid_angles(0.0..std::f64::consts::TAU, step).count(), 12);
++    }
++
++    #[test]
++    fn a_one_arcsecond_grid_passes_through_minus_59_3() {
++        let step = select_fixed_step(1.0_f64.to_radians() / 3600.0);
++        let mut angles = grid_angles((-59.31_f64).to_radians()..(-59.29_f64).to_radians(), step);
++        assert!(angles.any(|lat| (lat.to_degrees() + 59.3).abs() < 1e-10));
+     }
+ }
+diff --git a/tests/grid-zoom.spec.ts b/tests/grid-zoom.spec.ts
+new file mode 100644
+index 0000000..7d4fcef
+--- /dev/null
++++ b/tests/grid-zoom.spec.ts
+@@ -0,0 +1,36 @@
++import { test, expect } from '@playwright/test';
++
++test('label each parallel at its own coordinate across a grid step change', async ({ page }) => {
++    await page.goto('http://localhost:5173/tests/export-animation-loop.html');
++    await page.waitForFunction(() => window.aladin !== undefined);
++    await page.waitForLoadState('networkidle');
++    const grids = await page.evaluate(async () => {
++        const a = window.aladin;
++        a.gotoRaDec(25.824, -59.3);
++        a.setCooGrid({ enabled: true, fmt: 'sexagesimal' });
++        const result: string[][] = [];
++        for (const fov of [1.4, 1.35, 0.12]) {
++            a.setFoV(fov);
++            await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
++            const ctx = a.view.catalogCtx;
++            const draw = ctx.fillText;
++            const text: string[] = [];
++            ctx.fillText = (value: string) => text.push(value);
++            try {
++                a.view.wasm.drawGridLabels();
++            } finally {
++                ctx.fillText = draw;
++            }
++            result.push(text);
++        }
++        return result;
++    });
++
++    // The nearest tick to -59.3° on 15', 10' and 1' grids respectively.
++    expect(grids[0]).toContain('-59 15 00.000');
++    expect(grids[1]).toContain('-59 20 00.000');
++    expect(grids[2]).toContain('-59 18 00.000');
++    for (const grid of grids) {
++        expect(grid).not.toContain('-59 17 60.000');
++    }
++});

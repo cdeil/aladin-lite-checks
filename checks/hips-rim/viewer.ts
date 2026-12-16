@@ -144,7 +144,7 @@ export function startViewer(options: ViewerOptions) {
     const metric = byId('capture-metric'), value = byId('centroid-metric');
     if (capture.pixelMetrics.pixelsIdentical) {
       value.textContent = 'Identical pixels';
-      metric.querySelector('span')!.textContent = compareGeometry ? 'Control projection' : 'Interior control';
+      metric.querySelector('span')!.textContent = compareGeometry ? 'Control projection' : 'Rim control';
       metric.hidden = false;
     } else if (old !== null && fixed !== null) {
       const dim = capture.id === 'rim-north-west';

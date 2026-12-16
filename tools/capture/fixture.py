@@ -15,7 +15,7 @@ PANE = [
     ("rim-north-west", "Northwest rim", 0.87585, 0.4698, 0.16, "A spot very close to the rim."),
     ("rim-south-east", "Southeast rim", -0.87084, -0.47052, 0.16, "A faintly displaced spot near the southern rim."),
     ("rim-south-west", "Southwest rim", 0.87084, -0.47052, 0.16, "The southern rim spot reflected in longitude."),
-    ("control", "Interior control", -0.95225, 0.2018, 0.16, "An interior spot away from the corrected vertices."),
+    ("control", "Rim control", -0.95225, 0.2018, 0.16, "A source at normalized radius 0.9734, in the outer 6% of the map."),
     ("polar-south", "South polar cap", -0.0184, -0.986875, 0.12, "A compact spot in a polar triangle with larger local direction error."),
     ("polar-north", "North polar cap", -0.0184, 0.986875, 0.12, "The polar spot reflected in latitude."),
 ]
