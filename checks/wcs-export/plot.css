@@ -1,0 +1,69 @@
+.plane {
+  display: block;
+  width: 100%;
+  background: #070c13;
+  color: #b6f5ea;
+  --vector: var(--prediction, var(--before));
+  --label-gap: 28px;
+}
+.plane .grid { stroke: #1b2b3a; stroke-width: 1; }
+.plane .centre, .plane .scale path { stroke: #8398ae; stroke-width: 1.5; }
+.plane .scale text { font: 14px var(--mono); fill: var(--muted); text-anchor: middle; }
+.plane line { stroke: var(--vector); stroke-width: 2; }
+.plane line.other { stroke-dasharray: 4 5; opacity: .53; stroke-width: 1.6; }
+.plane .target path { fill: #070c13; stroke: var(--vector); stroke-width: 2.5; }
+.plane .other .target path { opacity: .8; stroke-width: 2; transform: scale(.8); }
+.plane .halo { fill: none; stroke: currentColor; stroke-width: 1.8; }
+.plane .star { fill: currentColor; }
+.plane .other .star { r: 4px; }
+.plane .hit { fill: transparent; }
+.plane [data-star] text {
+  font-weight: 600;
+  font-size: 15px;
+  fill: currentColor;
+  text-anchor: middle;
+  dominant-baseline: central;
+  stroke: #070c13;
+  stroke-width: 5px;
+  paint-order: stroke;
+}
+.plane .selected text { font-size: 17px; }
+.plane .target text { fill: var(--vector); }
+.plane text.left { transform: translate(calc(-1 * var(--label-gap)), var(--dy,0px)); }
+.plane text.right { transform: translate(var(--label-gap), var(--dy,0px)); }
+.plane text.lower { --dy: 7px; }
+.plane text.below { transform: translateY(var(--label-gap)); }
+
+#wcs-preview {
+  background: #070a0f;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  padding: clamp(10px, 1.5vw, 18px);
+  gap: 10px;
+}
+#wcs-preview p { grid-column: 1/-1; color: var(--muted); font-size: .82rem; }
+#wcs-preview figure { border: 1px solid var(--line); }
+#wcs-preview figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  font-size: .82rem;
+}
+#wcs-preview strong { color: var(--before); font: 600 .9rem var(--mono); }
+#wcs-preview .plane line { stroke-width: 4; }
+#wcs-preview .plane path { stroke-width: 3; }
+#wcs-preview .plane .grid { stroke-width: 2; }
+#wcs-preview .plane .star { r: 7px; }
+#wcs-preview .plane .target path { transform: scale(1.35); }
+@media (max-width: 490px) {
+  #wcs-preview p { font-size: .74rem; }
+  #wcs-preview figcaption { flex-direction: column; font-size: .75rem; }
+  #wcs-preview strong { font-size: .8rem; }
+  #wcs-preview .plane line, #wcs-preview .plane path { stroke-width: 6; }
+  #wcs-preview .plane .star { r: 11px; }
+  #wcs-preview .plane .halo { r: 25px; stroke-width: 4; }
+  #wcs-preview .plane .target path { transform: scale(1.8); }
+}

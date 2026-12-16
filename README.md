@@ -12,6 +12,11 @@ browser captures and inspect the underlying measurements. The skies are syntheti
 - [Why does the grid jump?](https://cdeil.github.io/aladin-lite-checks/checks/grid-zoom/)
   reproduces a declination label in [#379](https://github.com/cds-astro/aladin-lite/issues/379)
   that seems to move across the centre as the grid spacing changes.
+- [Can the PNG locate its stars?](https://cdeil.github.io/aladin-lite-checks/checks/wcs-export/?case=mirror)
+  compares seven synthetic stars with positions predicted by the embedded FITS
+  header in mirrored, rotated and wide
+  [TAN](https://cdeil.github.io/aladin-lite-checks/checks/wcs-export/?case=tan)
+  and [SIN](https://cdeil.github.io/aladin-lite-checks/checks/wcs-export/?case=sin) views.
 - [HiPS at the poles and rim](https://cdeil.github.io/aladin-lite-checks/checks/projection-mesh/?case=polar-south)
   compares two mesh designs in seven projections, including [near-pole coverage](https://cdeil.github.io/aladin-lite-checks/checks/projection-mesh/#poles)
   and [switch timing, draw timing and buffer sizes](https://cdeil.github.io/aladin-lite-checks/#cost).
@@ -51,7 +56,8 @@ The [pixel-ray recipe](tools/pixel-rays/README.md) rebuilds the viewer, captures
 the images and includes a separate timing replay. The
 [render cost method](tools/bench/METHOD.md) describes the offscreen workloads.
 The [grid zoom recipe](tools/grid-zoom/README.md) captures all four views in
-one screenshot.
+one screenshot. The [PNG export recipe](tools/wcs-export/README.md) measures
+ring positions in five images and reads their FITS headers with Astropy.
 
 For the other checks, follow the [mesh capture steps](tools/capture/README.md),
 [tile fallback steps](tools/tile-fallback/README.md),

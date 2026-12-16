@@ -77,6 +77,26 @@
       </a>
     </div>
 
+    <a class="feature" href="./checks/wcs-export/">
+      <div class="feature-copy">
+        <p class="eyebrow">PNG export · Aladin Lite 3.9.5</p>
+        <h2>Can the PNG locate its stars?</h2>
+        <p>In a mirrored view, the PNG header puts one star nearly 490 pixels from its position in the image.</p>
+        <span class="feature-cta">Test the header <span aria-hidden="true">→</span></span>
+      </div>
+      <div id="wcs-preview" hidden>
+        <p>Largest offset from viewer to PNG header prediction</p>
+        <figure data-view="mirror">
+          <svg class="plane" viewBox="0 0 640 420" aria-hidden="true"></svg>
+          <figcaption>Mirror + 27°<strong></strong></figcaption>
+        </figure>
+        <figure data-view="tan">
+          <svg class="plane" viewBox="0 0 640 420" aria-hidden="true"></svg>
+          <figcaption>110° TAN<strong></strong></figcaption>
+        </figure>
+      </div>
+    </a>
+
     <a class="feature" href="./checks/projection-mesh/?case=polar-south">
       <div class="feature-copy">
         <p class="eyebrow">7 projections · WebKit</p>

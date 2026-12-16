@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1017">
+  <meta name="description" content="Check the world coordinate system in an Aladin Lite PNG against seven synthetic stars in mirrored, rotated and wide fields.">
+  <link rel="icon" href="../../assets/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="./wcs.css">
+  <title>Can the PNG locate its stars? · Aladin Lite Checks</title>
+</head>
+<body>
+  <!-- check-header -->
+  <main class="shell wcs" id="main">
+    <p class="eyebrow"><span class="status-point"></span> PNG export · Aladin Lite 3.9.5</p>
+    <h1>Can the PNG locate its stars?</h1>
+    <p class="lead">The PNG and viewer agree to within a pixel for seven synthetic stars. <span id="finding"></span></p>
+
+    <p id="status" role="status">Loading the measurements…</p>
+    <div id="check" hidden>
+      <form autocomplete="off">
+        <fieldset class="fields">
+          <legend class="visually-hidden">Choose a field</legend>
+          <div>
+            <p id="narrow">Orientation · 1° TAN</p>
+            <div class="switch" role="group" aria-labelledby="narrow">
+              <label><input type="radio" name="field" value="mirror">Mirror + 27°</label>
+              <label><input type="radio" name="field" value="zero">Mirror only</label>
+              <label><input type="radio" name="field" value="control">27° only</label>
+            </div>
+          </div>
+          <div>
+            <p id="wide">Scale · 110°</p>
+            <div class="switch" role="group" aria-labelledby="wide">
+              <label><input type="radio" name="field" value="tan">TAN</label>
+              <label><input type="radio" name="field" value="sin">SIN</label>
+            </div>
+          </div>
+          <a id="permalink">Link to this view ↗</a>
+        </fieldset>
+
+        <div class="comparison">
+          <figure>
+            <figcaption>
+              <span class="viewer">Viewer</span>
+              <span class="prediction" id="legend"></span>
+              <strong id="distance"></strong>
+            </figcaption>
+            <svg id="field" class="plane" role="img" viewBox="0 0 640 420"></svg>
+          </figure>
+          <div class="inspector">
+            <fieldset>
+              <legend class="visually-hidden">Inspect a star</legend>
+              <div id="stars" class="switch"></div>
+            </fieldset>
+            <p id="sky"></p>
+            <fieldset class="headers">
+              <legend class="visually-hidden">Compare WCS predictions</legend>
+              <div class="columns"><span>WCS prediction</span><span>Offset from viewer</span></div>
+              <label><input type="radio" name="header" value="exported">PNG header <strong></strong></label>
+              <label><input type="radio" name="header" value="signOnly">Sign only <strong></strong></label>
+              <label><input type="radio" name="header" value="corrected">Reference <strong></strong></label>
+            </fieldset>
+            <p id="scope"></p>
+            <table class="positions" aria-label="Pixel coordinates from top left">
+              <thead><tr><th scope="col" id="marker"></th><th scope="col">x · px</th><th scope="col">y · px</th></tr></thead>
+              <tbody>
+                <tr><th scope="row" class="viewer">Viewer</th><td></td><td></td></tr>
+                <tr><th scope="row" class="prediction"></th><td></td><td></td></tr>
+                <tr><th scope="row">PNG ring</th><td></td><td></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <p id="announce" class="visually-hidden" role="status"></p>
+      </form>
+
+      <p class="finding"><strong id="view"></strong> <span id="explanation"></span></p>
+      <details>
+        <summary>Inspect the FITS header</summary>
+        <table aria-label="World coordinate system parameters">
+          <thead><tr><th scope="col">Parameter</th><th scope="col">PNG header</th><th scope="col">Reference</th></tr></thead>
+          <tbody id="parameters"></tbody>
+        </table>
+        <p><code>CDELT1</code> and <code>CDELT2</code> give signed steps on the projection plane in degrees per pixel. <code>LONPOLE</code> sets the orientation in degrees. The sign-only calculation changes just <code>CDELT1</code> to a positive value in the two mirrored views.</p>
+        <p>The reference uses a positive horizontal step for mirrored views and a negative one otherwise. It sets <code>LONPOLE</code> to 180° minus the requested rotation. For the scale it projects the half-field angle using the tangent for TAN or the sine for SIN, converts to degrees and divides by half the image width.</p>
+      </details>
+
+      <section>
+        <h2>Across five views</h2>
+        <p>Largest offset in pixels among seven stars. The 1° views share one catalogue and the 110° views share another.</p>
+        <table aria-label="Maximum offset in pixels">
+          <thead><tr><th scope="col">View</th><th scope="col">PNG header</th><th scope="col">Sign only</th><th scope="col">Reference</th></tr></thead>
+          <tbody id="summary"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="method">
+      <h2>How to check the export</h2>
+      <p>Plot seven coloured rings on a blank sky in Chromium. Centre the 640 × 420 px field on ICRS RA 125°, Dec −17°. Save the PNG and measure each ring’s centre separately to check the rendered pixels.</p>
+      <p>Read the world coordinate system (WCS) from the PNG’s <code>Spatial.FITSheader</code> field. It matches <code>getViewWCS()</code> in these five exports. Project the same sky positions with Astropy and measure the distance to the viewer’s <code>world2pix</code> positions.</p>
+      <p>Pixel coordinates increase right and down from the top left. This check covers <a href="https://www.npmjs.com/package/aladin-lite/v/3.9.5">Aladin Lite 3.9.5</a> at native size and pixel ratio 1.</p>
+      <div class="links">
+        <a href="./measurements.json">Measurements ↗</a>
+        <a href="https://github.com/cdeil/aladin-lite-checks/tree/main/tools/wcs-export">Reproduce this check ↗</a>
+      </div>
+    </section>
+  </main>
+  <!-- check-footer -->
+  <script type="module" src="./page.ts"></script>
+</body>
+</html>

@@ -4,6 +4,9 @@ import {fetchSpectra} from '../checks/spectral-labels/recording.ts';
 import {fetchTiles} from '../checks/tile-fallback/recording.ts';
 import {DEFAULT_CASE, fetchCases} from '../checks/hips-rim/captures.ts';
 import {fetchReport, renderCost} from '../checks/projection-mesh/cost.ts';
+import {fetchViews, offset, pixels} from '../checks/wcs-export/recording.ts';
+import {plot} from '../checks/wcs-export/plot.ts';
+import '../checks/wcs-export/plot.css';
 
 async function display(id: string, folder: URL, images: string[], offsets?: (number | null)[]) {
   const panel = document.getElementById(id)!;
@@ -56,6 +59,17 @@ const renderPreview = fetch(new URL('render-cost/timing.json', root)).then(async
   panel.hidden = false;
 });
 
+const wcsPreview = fetchViews(new URL('wcs-export/', root)).then(views => {
+  const preview = document.getElementById('wcs-preview')!;
+  for (const panel of preview.querySelectorAll('figure')) {
+    const view = views.find(row => row.id === panel.dataset.view)!;
+    const star = view.stars.reduce((a,b) => offset(a,'exported') > offset(b,'exported') ? a : b);
+    plot(panel.querySelector('svg')!, view, star, 'exported', true);
+    panel.querySelector('strong')!.textContent = pixels(offset(star, 'exported')) + ' px';
+  }
+  preview.hidden = false;
+});
+
 const reportPreview = fetchReport(mesh).then(report => {
   renderCost(report, mesh);
   const {before,after} = report.recording.mesh.AIT;
@@ -91,7 +105,7 @@ const cube = new URL('trimmed-cube/captures/', root);
 const cubePreview = fetchCube(cube).then(recording =>
   display('trim-preview',cube,[recording.before,recording.after]));
 
-void Promise.allSettled([original,raysPreview,renderPreview,reportPreview,tilePreview,spectralPreview,cubePreview]).then(() => {
+void Promise.allSettled([original,raysPreview,renderPreview,wcsPreview,reportPreview,tilePreview,spectralPreview,cubePreview]).then(() => {
   if (!jump.signal.aborted && location.hash === '#cost') document.getElementById('cost')!.scrollIntoView();
   jump.abort();
 });

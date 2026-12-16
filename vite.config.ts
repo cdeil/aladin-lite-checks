@@ -22,6 +22,7 @@ export default defineConfig({
         index: resolve('index.html'),
         pixelRays: resolve('checks/pixel-rays/index.html'),
         gridZoom: resolve('checks/grid-zoom/index.html'),
+        wcsExport: resolve('checks/wcs-export/index.html'),
         renderCost: resolve('checks/render-cost/index.html'),
         projectionMesh: resolve('checks/projection-mesh/index.html'),
         tileFallback: resolve('checks/tile-fallback/index.html'),

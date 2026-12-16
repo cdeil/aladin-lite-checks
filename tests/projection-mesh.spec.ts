@@ -107,21 +107,25 @@ test('small screens keep projection controls and measurement tables within the v
   }
 });
 
-test('the cost fragment settles on the table after delayed home previews', async ({page}) => {
+for (const [name, asset] of [
+  ['mesh','projection-mesh/captures/spots/polar-south/after.png'],
+  ['wcs','wcs-export/measurements.json'],
+]) test(`the cost fragment settles on the table after a delayed ${name} preview`, async ({page}) => {
   for (const width of [390,1280]) {
     await page.setViewportSize({width,height:800});
     await page.goto('about:blank');
     let release!: () => void;
     const pending = new Promise<void>(resolve => {release = resolve;});
-    await page.route('**/projection-mesh/captures/spots/polar-south/after.png', async route => {
+    await page.route('**/' + asset, async route => {
       await pending;
       await route.continue();
     }, {times:1});
     await page.goto('/#cost', {waitUntil:'domcontentloaded'});
     await expect(page.locator('#cost thead')).toBeVisible();
-    await expect(page.locator('#mesh-preview')).toBeHidden();
+    await expect(page.locator('#' + name + '-preview')).toBeHidden();
     release();
     await expect(page.locator('#mesh-preview')).toBeVisible();
+    await expect(page.locator('#wcs-preview')).toBeVisible();
     await expect(page.locator('#tile-preview')).toBeVisible();
     await expect(page.locator('#trim-preview')).toBeVisible();
     await expect(page.locator('#cost thead')).toBeInViewport();
