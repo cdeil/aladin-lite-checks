@@ -79,12 +79,12 @@ test('a narrow screen retains both captures and interactive controls', async ({p
   }
 });
 
-test('all nine checks are reachable from the gallery with local previews', async ({page}) => {
+test('all ten checks are reachable from the gallery with local previews', async ({page}) => {
   const issues: string[] = [];
   page.on('pageerror', err => issues.push(err.message));
   page.on('response', r => {if (r.status()>=400) issues.push(r.url());});
   await page.goto('/');
-  await expect(page.locator('.feature')).toHaveCount(9);
+  await expect(page.locator('.feature')).toHaveCount(10);
   await expect(page.locator('#wcs-preview strong')).toHaveText(['489.6 px','91.1 px']);
   await expect(page.locator('#rays-preview strong')).toHaveText(['6.8 px','0.4 px','0.1 px']);
   await expect(page.locator('#render-preview dd')).toHaveText(['387 → 152','379 → 150']);
@@ -96,7 +96,7 @@ test('all nine checks are reachable from the gallery with local previews', async
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     if (output) await capture(page, output+'/home-'+width+'.png');
   }
-  for (const path of ['pixel-rays/#rim-north-east','grid-zoom/','render-cost/','wcs-export/']) {
+  for (const path of ['pixel-rays/#rim-north-east','grid-zoom/','cube-frames/','render-cost/','wcs-export/']) {
     await page.locator('a.feature[href="./checks/'+path+'"]').click();
     expect(new URL(page.url()).pathname+new URL(page.url()).hash).toBe('/checks/'+path);
     await expect(page.getByRole('heading',{level:1})).toBeVisible();

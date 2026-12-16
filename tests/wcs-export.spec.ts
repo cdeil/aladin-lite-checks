@@ -5,6 +5,22 @@ import {capture} from './capture.ts';
 const root = '/checks/wcs-export/';
 const output = process.env.ALADIN_CHECKS_SCREENSHOTS;
 
+test('the patch shows measured PNG positions and header values at a shareable URL', async ({page}) => {
+  await page.goto(root + '?case=mirror&header=fixed');
+  await expect(page.getByRole('radio',{name:/With fix/})).toBeChecked();
+  await expect(page.locator('#distance')).toHaveText('A · <0.001 px');
+  await expect(page.locator('.positions td')).toHaveText(['536.56','324.21','536.56','324.21','537','324']);
+  await page.locator('summary').click();
+  await expect(page.locator('#compared')).toHaveText('With fix');
+  await expect(page.locator('#parameters tr').last().locator('td')).toHaveText(['207','153']);
+  if (output) await capture(page,output+'/wcs-fixed.png');
+  await page.getByRole('radio',{name:'TAN',exact:true}).check();
+  await expect(page.locator('#permalink')).toHaveAttribute('href','?case=tan&header=fixed');
+  await expect(page.locator('#distance')).toHaveText('A · <0.001 px');
+  await page.getByRole('radio',{name:/PNG header/}).check();
+  await expect(page.locator('#distance')).toHaveText('A · 91.1 px');
+});
+
 test('the selected header and star follow the keyboard, marker clicks and browser history', async ({page}) => {
   const issues: string[] = [];
   page.on('pageerror', err => issues.push(err.message));

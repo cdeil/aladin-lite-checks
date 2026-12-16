@@ -1,0 +1,225 @@
+{
+  "browser": {
+    "engine": "WebKit",
+    "version": "27.2",
+    "cssViewport": [
+      900,
+      540
+    ],
+    "devicePixelRatio": 1
+  },
+  "revision": "911620601e925b27fc72f8607cb02074da00c9a5",
+  "spectralOrder": 8,
+  "restFrequencyHz": 1150000000,
+  "tiles": [
+    "/sky/Norder2_6/Dir0_60/Npix3_61.fits",
+    "/sky/Norder2_6/Dir0_60/Npix3_62.fits"
+  ],
+  "cases": [
+    {
+      "id": "frequency-246",
+      "centerHz": 913981699.4654905,
+      "centerCell": 246,
+      "unit": "frequency",
+      "labelCount": 300,
+      "sampleCount": 300,
+      "masked": 297,
+      "channels": [
+        {
+          "cell": 246,
+          "value": 18,
+          "index": 150,
+          "expectedHz": 805842187.7614818,
+          "labelHz": 805842176,
+          "expected": 805842187.7614818,
+          "observed": "805.84217600 MHz",
+          "image": "frequency-246-246.png"
+        },
+        {
+          "cell": 247,
+          "value": 34,
+          "index": 151,
+          "expectedHz": 1036632928.437698,
+          "labelHz": 1036632960,
+          "expected": 1036632928.437698,
+          "observed": "1.03663296 GHz",
+          "image": "frequency-246-247.png"
+        },
+        {
+          "cell": 248,
+          "value": 11,
+          "index": 152,
+          "expectedHz": 1333521432.163324,
+          "labelHz": 1333521408,
+          "expected": 1333521432.163324,
+          "observed": "1.33352141 GHz",
+          "image": "frequency-246-248.png"
+        }
+      ]
+    },
+    {
+      "id": "frequency-247",
+      "centerHz": 1175743265.920711,
+      "centerCell": 247,
+      "unit": "frequency",
+      "labelCount": 300,
+      "sampleCount": 300,
+      "masked": 297,
+      "channels": [
+        {
+          "cell": 246,
+          "value": 18,
+          "index": 149,
+          "expectedHz": 805842187.7614818,
+          "labelHz": 805842176,
+          "expected": 805842187.7614818,
+          "observed": "805.84217600 MHz",
+          "image": "frequency-247-246.png"
+        },
+        {
+          "cell": 247,
+          "value": 34,
+          "index": 150,
+          "expectedHz": 1036632928.437698,
+          "labelHz": 1036632960,
+          "expected": 1036632928.437698,
+          "observed": "1.03663296 GHz",
+          "image": "frequency-247-247.png"
+        },
+        {
+          "cell": 248,
+          "value": 11,
+          "index": 151,
+          "expectedHz": 1333521432.163324,
+          "labelHz": 1333521408,
+          "expected": 1333521432.163324,
+          "observed": "1.33352141 GHz",
+          "image": "frequency-247-248.png"
+        }
+      ]
+    },
+    {
+      "id": "frequency-248",
+      "centerHz": 1512472545.3106234,
+      "centerCell": 248,
+      "unit": "frequency",
+      "labelCount": 300,
+      "sampleCount": 300,
+      "masked": 297,
+      "channels": [
+        {
+          "cell": 246,
+          "value": 18,
+          "index": 148,
+          "expectedHz": 805842187.7614818,
+          "labelHz": 805842176,
+          "expected": 805842187.7614818,
+          "observed": "805.84217600 MHz",
+          "image": "frequency-248-246.png"
+        },
+        {
+          "cell": 247,
+          "value": 34,
+          "index": 149,
+          "expectedHz": 1036632928.437698,
+          "labelHz": 1036632960,
+          "expected": 1036632928.437698,
+          "observed": "1.03663296 GHz",
+          "image": "frequency-248-247.png"
+        },
+        {
+          "cell": 248,
+          "value": 11,
+          "index": 150,
+          "expectedHz": 1333521432.163324,
+          "labelHz": 1333521408,
+          "expected": 1333521432.163324,
+          "observed": "1.33352141 GHz",
+          "image": "frequency-248-248.png"
+        }
+      ]
+    },
+    {
+      "id": "wavelength-246",
+      "centerHz": 913981699.4654905,
+      "centerCell": 246,
+      "unit": "wavelength",
+      "labelCount": 300,
+      "sampleCount": 300,
+      "masked": 297,
+      "channels": [
+        {
+          "cell": 246,
+          "value": 18,
+          "index": 149,
+          "expectedHz": 805842187.7614818,
+          "labelHz": 805842176,
+          "expected": 0.372023781520774,
+          "observed": "372.02378695 mm",
+          "image": "wavelength-246-246.png"
+        },
+        {
+          "cell": 247,
+          "value": 34,
+          "index": 148,
+          "expectedHz": 1036632928.437698,
+          "labelHz": 1036632960,
+          "expected": 0.28919827817144017,
+          "observed": "289.19826937 mm",
+          "image": "wavelength-246-247.png"
+        },
+        {
+          "cell": 248,
+          "value": 11,
+          "index": 147,
+          "expectedHz": 1333521432.163324,
+          "labelHz": 1333521408,
+          "expected": 0.22481262825574347,
+          "observed": "224.81263233 mm",
+          "image": "wavelength-246-248.png"
+        }
+      ]
+    },
+    {
+      "id": "velocity-246",
+      "centerHz": 913981699.4654905,
+      "centerCell": 246,
+      "unit": "velocity",
+      "labelCount": 300,
+      "sampleCount": 300,
+      "masked": 297,
+      "channels": [
+        {
+          "cell": 246,
+          "value": 18,
+          "index": 149,
+          "expectedHz": 805842187.7614818,
+          "labelHz": 805842176,
+          "expected": 89718188.23555468,
+          "observed": "89718.19130164 km/s",
+          "image": "velocity-246-246.png"
+        },
+        {
+          "cell": 247,
+          "value": 34,
+          "index": 148,
+          "expectedHz": 1036632928.437698,
+          "labelHz": 1036632960,
+          "expected": 29553559.165151663,
+          "observed": "29553.55093720 km/s",
+          "image": "velocity-246-247.png"
+        },
+        {
+          "cell": 248,
+          "value": 11,
+          "index": 147,
+          "expectedHz": 1333521432.163324,
+          "labelHz": 1333521408,
+          "expected": -47842035.86428105,
+          "observed": "-47842.02956517 km/s",
+          "image": "velocity-246-248.png"
+        }
+      ]
+    }
+  ]
+}

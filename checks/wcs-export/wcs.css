@@ -57,6 +57,7 @@
 .wcs form { --prediction: var(--before); }
 .wcs [data-header="signOnly"] { --prediction: #a9c8ff; }
 .wcs [data-header="corrected"] { --prediction: #dce5ff; }
+.wcs [data-header="fixed"] { --prediction: var(--after); }
 .comparison {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(336px, 35%);

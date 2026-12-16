@@ -4,7 +4,7 @@ type Channel = {
 };
 type Row = {
   id: string; unit: 'frequency' | 'wavelength' | 'velocity'; centerCell: number; centerHz: number;
-  labelCount: number; sampleCount: number; channels: Channel[];
+  labelCount: number; sampleCount: number; masked: number; channels: Channel[];
 };
 export type Spectra = {
   browser: {engine: string; version: string};

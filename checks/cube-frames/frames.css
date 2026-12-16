@@ -1,0 +1,37 @@
+.check-heading { padding-block:24px 20px }
+.check-heading h1 { font-size:clamp(2.15rem,4.7vw,3.8rem); text-wrap:balance }
+.bars.empty { background:none }
+#cases { display:flex; gap:24px; margin:-19px 0 20px; border-bottom:1px solid var(--line) }
+#cases button { border:0; color:var(--muted); font-weight:650; background:none; padding:14px 6px }
+#cases button[aria-pressed=true] { color:var(--accent); box-shadow:inset 0 -3px currentColor }
+#cases button:hover { color:var(--text) }
+#status, #expected { color:var(--muted); font-size:.92rem; line-height:1.55 }
+#expected { margin:12px 0 25px }
+.switcher { display:flex; align-items:center; gap:12px; color:var(--muted); font-size:.85rem }
+.switcher button { font-size:.88rem; font-weight:550; min-height:34px; padding-inline:14px }
+.shot figcaption { padding:9px 14px }
+.capture, .capture img { width:100%; height:auto; display:block }
+.capture:focus-visible { outline-offset:-3px }
+.metric { padding:12px 14px; display:flex; justify-content:space-between; align-items:center; gap:4px; font-size:.95rem; color:var(--muted) }
+.metric strong { font:600 1.15rem var(--mono); color:var(--text) }
+.bars { min-height:97px; display:flex; justify-content:center; align-items:stretch; gap:5%; margin:0 14px 14px; border-bottom:1px solid var(--line); font:.84rem var(--mono); color:var(--before); background:repeating-linear-gradient(0deg,transparent 0 calc(25% - 1px), var(--line-soft) calc(25% - 1px) 25%); line-height:97px }
+.bars span { align-content:end; line-height:1.3; width:12%; font-weight:600; color:var(--text); text-align:center }
+.bars span::after { content:''; display:block; height:calc(.83 * var(--level)); background:var(--accent); margin-top:4px; border-radius:3px 3px 0 0 }
+@media (max-width:880px) {
+  .section-top { align-items:start; flex-direction:column }
+  .switcher { width:100%; justify-content:space-between }
+}
+@media (max-width:580px) {
+  .check-heading { padding-block:19px 15px }
+  .check-heading h1 { max-width:15ch }
+  .section-top h2 { font-size:1.32rem }
+  .switcher, .switcher button, #expected { font-size:.8rem }
+  .switcher button { padding-inline:8px }
+  .shot figcaption, .metric { padding:8px; font-size:.77rem }
+  .shot figcaption code { display:none }
+  .metric strong { font-size:.93rem }
+  .bars { gap:8%; margin:0 5px 8px; font-size:.74rem }
+  #cases { margin-bottom:13px }
+  #cases button { font-size:.9rem; padding:12px 6px }
+  .revisions a { font-size:.68rem; padding-inline:4px }
+}

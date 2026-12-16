@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1017">
+  <meta name="description" content="Switch sky coordinates to see how Aladin Lite projects a Galactic cube and reads four synthetic spectral channels.">
+  <link rel="icon" href="../../assets/brand.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../../assets/site.css">
+  <link rel="stylesheet" href="../hips-rim/rim.css">
+  <link rel="stylesheet" href="./frames.css">
+  <title>One target, two sky frames · Aladin Lite Checks</title>
+</head>
+<body>
+  <!-- check-header -->
+  <main class="shell" id="main">
+    <div class="check-heading">
+      <p class="eyebrow"><span class="status-point"></span> HiPS3D · Synthetic FITS cube</p>
+      <h1>One target, two sky frames</h1>
+      <p class="lede">The pink circle stays on one sky position. Compare each fix separately.</p>
+      <div class="revisions">
+        <a href="https://github.com/cds-astro/aladin-lite/pull/408">#408 ↗</a>
+        <a href="./captures/manifest.json">Measurements ↗</a>
+        <a href="https://github.com/cdeil/aladin-lite-checks/tree/main/tools/cube-frames">Reproduce ↗</a>
+      </div>
+    </div>
+    <section class="capture-section" aria-label="Frame comparison">
+      <div id="cases" role="group" aria-label="Test">
+        <button data-case="map">Sky map</button>
+        <button data-case="spectrum">Spectrum</button>
+      </div>
+      <p id="status" role="status">Loading the captures…</p>
+      <div id="results" hidden>
+        <div class="section-top">
+          <div>
+            <p class="eyebrow" id="context"></p>
+            <h2 id="finding"></h2>
+          </div>
+          <div class="switcher">
+            <span id="switch-label"></span>
+            <div class="segmented" id="controls" role="group" aria-labelledby="switch-label">
+              <button data-control="false"></button>
+              <button data-control="true"></button>
+            </div>
+          </div>
+        </div>
+        <div class="shot-pair" id="pair"></div>
+        <p id="expected"></p>
+      </div>
+    </section>
+    <section class="method" hidden>
+      <div>
+        <h2>What changed?</h2>
+        <div class="revisions" id="links"></div>
+      </div>
+      <div>
+        <p id="change"></p>
+        <p id="measurement"></p>
+        <p id="scope"></p>
+      </div>
+    </section>
+  </main>
+  <!-- check-footer -->
+  <script type="module" src="./page.ts"></script>
+</body>
+</html>

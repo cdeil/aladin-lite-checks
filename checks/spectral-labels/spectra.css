@@ -1,3 +1,4 @@
+.check-heading { padding-block: 26px 20px; }
 .check-heading h1 { font-size: clamp(2rem,4.7vw,3.8rem); }
 .lede { max-width: 82ch; }
 .capture-section .section-top { align-items: center; }
@@ -5,9 +6,12 @@
 #channels button strong { font-size: .84rem; }
 .amplitude { width: 100%; background: #182332; height: 3px; }
 .amplitude::before { content: ''; display: block; width: var(--level); height: 100%; background: var(--accent); }
-#status { color: var(--muted); line-height: 1.5; font-size: .86rem; }
+#status, #score, #selection { color: var(--muted); line-height: 1.5; font-size: .86rem; }
+#score { margin-top: 7px; }
+#score strong { color: var(--before); font-family: var(--mono); margin-inline: 5px; }
+#score strong + strong { color: var(--after); }
 #comparisons { border: 1px solid var(--line); background: var(--surface); border-radius: 7px; overflow: hidden; }
-#comparisons button, .label-head { display: grid; grid-template-columns: 1.1fr 1fr 1fr .75fr; width: 100%; padding: 12px 17px; align-items: center; gap: 8px; text-align: left; }
+#comparisons button, .label-head { display: grid; grid-template-columns: 1.1fr .9fr 1fr 1fr; width: 100%; padding: 10px 17px; align-items: center; gap: 8px; text-align: left; }
 .label-head { color: var(--muted); font-size: .8rem; }
 #comparisons button { background: transparent; color: var(--text); border: 0; min-height: 48px; font: .9rem var(--mono); }
 #comparisons button + button { border-top: 1px solid var(--line); }
@@ -16,34 +20,34 @@
 #comparisons button[aria-pressed=true] { background: #1c3033; box-shadow: inset 3px 0 var(--accent); }
 #comparisons b { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: .86rem; }
 #comparisons small { display: inline-block; margin-left: .5em; color: var(--muted); }
-.shift { color: var(--before); display: block; position: relative; }
-.shift[data-match=true] { color: var(--after); }
-.shift::before { content: ''; width: 50%; position: absolute; right: 0; top: calc(50% - 3px); height: 6px; border-right: 1px solid var(--accent); background: linear-gradient(to left, currentColor var(--shift), #243442 0); }
-#recorded { margin: 18px 0 30px; display: grid; grid-template-columns: minmax(0,2.4fr) minmax(256px,1fr); gap: 14px; align-items: flex-start; }
-#recorded figcaption { font-size: .82rem; }
-#full { margin-left: auto; font-size: .78rem; color: var(--accent); }
-#image { width: 100%; display: block; }
-.selected { padding: 10px 4px; }
-.selected dl { margin: 10px 0; }
-.selected dt { font-size: .76rem; color: var(--muted); }
-.selected dd { font: 600 1rem var(--mono); margin-block: 4px 10px; }
+[data-match] { color: var(--before); }
+[data-match=true] { color: var(--after); }
+.shift, .shift-after { margin-left: 1em; font-size: .81rem; white-space: nowrap; }
+#comparisons [data-match] small { display: inline; margin-left: .3em; font-size: inherit; }
+#recorded { margin: 16px 0 24px; }
+#expected { color: var(--text); font-family: var(--mono); }
+.shot-pair { margin-block: 8px; }
+#recorded figcaption { font-size: .82rem; flex-wrap: wrap; }
+#recorded figcaption strong { font: .85rem var(--mono); }
+#recorded figcaption a { margin-left: auto; font-size: .78rem; color: var(--accent); }
+#recorded img { width: 100%; display: block; aspect-ratio: 900 / 250; }
+.links { display: flex; flex-wrap: wrap; gap: 12px; }
 @media (max-width: 930px) {
   #comparisons small { display: block; margin: 3px 0 0; }
+  .shift, .shift-after { display: block; margin: 3px 0 0; font-size: .82em; }
   .capture-section .section-top { flex-direction: column; align-items: flex-start; }
+  #recorded .shot-pair { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width: 750px) {
-  #recorded { grid-template-columns: minmax(0,1fr); }
   #comparisons button, .label-head { padding: 9px; gap: 4px; }
   #comparisons button, #comparisons b { font-size: .78rem; }
   #channels button { padding: 7px 10px; }
-  .selected dl { display: flex; flex-wrap: wrap; gap: 4px 18px; }
 }
 @media (max-width: 470px) {
   #comparisons button, .label-head { padding: 8px 5px; gap: 3px; }
   #comparisons button, #comparisons b, .label-head { font-size: .68rem; }
   #comparisons b { display: block; max-width: 68px; }
-  .shift::before { width: 42%; }
   #channels button { padding: 7px 8px; }
   #channels button strong { font-size: .79rem; }
-  #recorded figcaption { font-size: .72rem; }
+  #recorded figcaption, #recorded figcaption strong, #recorded figcaption a { font-size: .7rem; }
 }

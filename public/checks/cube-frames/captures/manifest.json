@@ -1,0 +1,146 @@
+{
+  "browser": {
+    "engine": "WebKit",
+    "version": "27.2",
+    "cssViewport": [
+      840,
+      462
+    ],
+    "devicePixelRatio": 1
+  },
+  "revisions": {
+    "before": "eb9e826f4710a9e4a50a8c0173788b3581964016",
+    "map": "5ef66b2c59546ef7799d3576948e2ec65eb3fc2c",
+    "spectrum": "1a950300bd17b87dcdb42b6a5e4531c68406a5fc"
+  },
+  "icrs": [
+    44.82421875,
+    26.610097810733922
+  ],
+  "pixels": {
+    "galactic": 621023,
+    "equatorial": 13113
+  },
+  "counts": [
+    9,
+    20,
+    35,
+    13
+  ],
+  "fov": 2.4,
+  "samples": [
+    {
+      "frame": "galactic",
+      "display": "gal",
+      "build": "before",
+      "image": "galactic-gal-before.png",
+      "tile": 151,
+      "rgba": [
+        222,
+        222,
+        222,
+        255
+      ],
+      "finite": []
+    },
+    {
+      "frame": "galactic",
+      "display": "icrs",
+      "build": "before",
+      "image": "galactic-icrs-before.png",
+      "tile": 151,
+      "rgba": [
+        60,
+        60,
+        60,
+        255
+      ],
+      "finite": []
+    },
+    {
+      "frame": "galactic",
+      "display": "gal",
+      "build": "map",
+      "image": "galactic-gal-map.png",
+      "tile": 151,
+      "rgba": [
+        222,
+        222,
+        222,
+        255
+      ],
+      "finite": []
+    },
+    {
+      "frame": "galactic",
+      "display": "icrs",
+      "build": "map",
+      "image": "galactic-icrs-map.png",
+      "tile": 151,
+      "rgba": [
+        222,
+        222,
+        222,
+        255
+      ],
+      "finite": []
+    },
+    {
+      "frame": "galactic",
+      "display": "gal",
+      "build": "spectrum",
+      "image": "galactic-gal-spectrum.png",
+      "tile": 151,
+      "rgba": [
+        222,
+        222,
+        222,
+        255
+      ],
+      "finite": [
+        9,
+        20,
+        35,
+        13
+      ]
+    },
+    {
+      "frame": "equatorial",
+      "display": "icrs",
+      "build": "before",
+      "image": "equatorial-icrs-before.png",
+      "tile": 3,
+      "rgba": [
+        222,
+        222,
+        222,
+        255
+      ],
+      "finite": [
+        9,
+        20,
+        35,
+        13
+      ]
+    },
+    {
+      "frame": "equatorial",
+      "display": "icrs",
+      "build": "spectrum",
+      "image": "equatorial-icrs-spectrum.png",
+      "tile": 3,
+      "rgba": [
+        222,
+        222,
+        222,
+        255
+      ],
+      "finite": [
+        9,
+        20,
+        35,
+        13
+      ]
+    }
+  ]
+}

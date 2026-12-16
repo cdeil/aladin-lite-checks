@@ -5,6 +5,23 @@ const url = new URL('../../public/checks/wcs-export/measurements.json', import.m
 const {cases}: {cases: View[]} = await Bun.file(url).json();
 const get = (id: View['id']) => cases.find(view => view.id === id)!;
 
+test('all 35 measured PNG header positions agree after the fix with unchanged ring positions', async () => {
+  const fixed: {cases: View[]} = await Bun.file(new URL('fixed.json',url)).json();
+  expect(fixed.cases.map(v => v.id)).toEqual(cases.map(v => v.id));
+  for (const view of fixed.cases) {
+    const original = get(view.id);
+    expect(view.stars).toHaveLength(7);
+    for (const [i,star] of view.stars.entries()) {
+      expect(star.sky).toEqual(original.stars[i].sky);
+      expect(star.viewer).toEqual(original.stars[i].viewer);
+      expect(star.png).toEqual(original.stars[i].png);
+      expect(offset(star,'exported')).toBeLessThan(.001);
+    }
+    expect(view.header.CDELT1).toBeCloseTo(original.correctedHeader.CDELT1,10);
+    expect(view.header.LONPOLE).toBe(original.correctedHeader.LONPOLE);
+  }
+});
+
 test('all 35 PNG rings and calculated reference positions agree at their respective precision', () => {
   expect(cases).toHaveLength(5);
   for (const {stars} of cases) {

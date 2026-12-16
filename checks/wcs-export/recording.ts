@@ -22,7 +22,7 @@ export type View = (typeof views)[keyof typeof views] & {
   correctedHeader: Header;
   stars: Star[];
 };
-type Recording = {version: string; width: number; height: number; center: Pair; cases: View[]};
+type Recording = {version: string; revision?: string; width: number; height: number; center: Pair; cases: View[]};
 
 export function offset(star: Star, key: Prediction | 'png') {
   const [x,y] = star[key];
@@ -34,10 +34,11 @@ export function pixels(value: number) {
   return value.toFixed(value < 0.1 ? 3 : 1);
 }
 
-export async function fetchViews(folder: URL): Promise<View[]> {
-  const response = await fetch(new URL('measurements.json', folder));
+export async function fetchViews(folder: URL, fixed = false): Promise<View[]> {
+  const response = await fetch(new URL(fixed ? 'fixed.json' : 'measurements.json', folder));
   if (!response.ok) throw Error('Could not read the PNG measurements');
-  const {version, width, height, center, cases}: Recording = await response.json();
+  const {version, revision, width, height, center, cases}: Recording = await response.json();
+  if (fixed && revision !== '97c26d3831fc862b7719f7213a5d0483ba4b28a7') throw Error('Unexpected patch');
   if (version !== '3.9.5' || width !== 640 || height !== 420 || center[0] !== 125 || center[1] !== -17) {
     throw Error('Unexpected viewer or field');
   }

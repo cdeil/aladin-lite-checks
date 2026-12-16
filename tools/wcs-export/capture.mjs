@@ -4,8 +4,13 @@ import { join } from 'node:path';
 import { chromium } from 'playwright-core';
 import { PNG } from 'pngjs';
 
-const [, , directory, imageDir] = process.argv;
-const { name, version } = JSON.parse(await readFile(join(directory, 'package.json'), 'utf8'));
+const [, , directory, imageDir, revision] = process.argv;
+if (revision) {
+    assert.match(revision, /^[0-9a-f]{40}$/);
+    assert.equal((await readFile(join(directory,'revision'),'utf8')).trim(), revision);
+}
+const source = revision ? join(directory, 'source-' + revision) : directory;
+const { name, version } = JSON.parse(await readFile(join(source, 'package.json'), 'utf8'));
 assert.equal(name, 'aladin-lite');
 assert.equal(version, '3.9.5');
 const bundle = await readFile(join(directory, 'dist/aladin.js'));
@@ -138,7 +143,7 @@ try {
         }));
         cases.push({ ...view, header: snapshot.header, xmp: metadata(bytes), stars });
     }
-    console.log(JSON.stringify({ version, width, height, center, cases }));
+    console.log(JSON.stringify({ version, revision, width, height, center, cases }));
 } finally {
     await browser.close();
 }

@@ -6,7 +6,8 @@ centred at (537, 324). The embedded FITS header puts the same sky coordinate
 at (100.31, 101.93). Changing only the horizontal sign moves the prediction
 to (539.69, 101.93). The vertical miss is still 222 pixels.
 
-[Explore the views](https://cdeil.github.io/aladin-lite-checks/checks/wcs-export/)
+[Explore the views](https://cdeil.github.io/aladin-lite-checks/checks/wcs-export/),
+[try the fix](https://cdeil.github.io/aladin-lite-checks/checks/wcs-export/?case=mirror&header=fixed)
 or inspect the [measurements](../../public/checks/wcs-export/measurements.json).
 Each row gives the largest Euclidean distance from the viewer's
 `world2pix` result across seven synthetic stars, in pixels.
@@ -18,6 +19,17 @@ Each row gives the largest Euclidean distance from the viewer's
 | TAN 1°, 27° roll | 0.0062 | — | <0.001 | 0.49 |
 | TAN 110°, 0° roll | 91.10 | — | <0.001 | 0.54 |
 | SIN 110°, 0° roll | 36.68 | — | <0.001 | 0.55 |
+
+## Check the fix on develop
+
+The [develop build](https://github.com/cds-astro/aladin-lite/commit/7cf8b0f0d31903c5328c44121fef901f45b1f234)
+reproduced the 3.9.5 measurements exactly. The [patch](https://github.com/cdeil/aladin-lite/compare/7cf8b0f0d31903c5328c44121fef901f45b1f234...97c26d3831fc862b7719f7213a5d0483ba4b28a7)
+accounts for reflection and rotation, and computes scale on the projection plane.
+“With fix” uses the embedded headers from [five new PNG exports](../../public/checks/wcs-export/fixed.json).
+All 35 predicted positions match the viewer to better than 0.001 px.
+The viewer coordinates and measured PNG ring centres stay unchanged.
+Both source builds report version 3.9.5 in their package metadata.
+The git revisions distinguish them.
 
 ## What is measured
 
@@ -79,7 +91,7 @@ centre and the SIN stars too close. The reference check requires agreement
 with the viewer to 0.02 px for all 35 positions. Other projections, resized
 exports and other pixel ratios are outside this comparison.
 
-## Reproduce
+## Reproduce the release
 
 From the repository root, use Bun, Node 26 with npm, uv and a fresh scratch
 directory. The viewer comes from the published npm package. The capture
@@ -106,3 +118,26 @@ offsets to standard error. Inspect any differences before replacing the
 site's JSON. Last digits and ring bounds can vary across platforms.
 For this check the site uses only the synthetic measurements.
 The viewer, logo and survey stay local during capture.
+
+## Reproduce the two source builds
+
+Use the [source build prerequisites](../capture/README.md) and the Python
+environment from the release example. Use a fresh scratch directory for the two bundles.
+
+```sh
+before=7cf8b0f0d31903c5328c44121fef901f45b1f234
+after=97c26d3831fc862b7719f7213a5d0483ba4b28a7
+git -C "$aladin_sources" fetch https://github.com/cds-astro/aladin-lite.git "$before"
+git -C "$aladin_sources" fetch https://github.com/cdeil/aladin-lite.git "$after"
+sh tools/capture/build.sh "$aladin_sources" "$work" "before:$before" "after:$after"
+node tools/wcs-export/capture.mjs "$work/before" "$work/before" "$before" > "$work/before.json"
+node tools/wcs-export/capture.mjs "$work/after" "$work/after" "$after" > "$work/after.json"
+"$work/venv/bin/python" -I tools/wcs-export/project.py "$work/before.json" > "$work/develop.json"
+"$work/venv/bin/python" -I tools/wcs-export/project.py "$work/after.json" --fixed > "$work/fixed.json"
+sed '/"revision":/d' "$work/develop.json" | diff -u "$work/measurements.json" -
+diff -u public/checks/wcs-export/fixed.json "$work/fixed.json"
+```
+
+The script checks the measured PNG headers against the viewer API in all builds.
+The `--fixed` run additionally checks the rotation, both pixel scales, and the
+0.001 px geometric tolerance on the actual exported coordinates.

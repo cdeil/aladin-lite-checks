@@ -30,7 +30,7 @@ function traceLabels() {
   };
 }
 
-async function hover(page, row, ch) {
+async function hover(page, row, ch, directory) {
   await page.mouse.move(1,1);
   const marker = await page.evaluate(value=>{
     const plot = window.aladin.view.spectraDisplayer;
@@ -38,7 +38,7 @@ async function hover(page, row, ch) {
     const index = plot.data.values.indexOf(value);
     window.trace.length = 0;
     return {
-      index, labelHz:plot.data.freqs[index], left:rect.left, top:rect.top,
+      index, frequencies:Array.from(plot.data.freqs), left:rect.left, top:rect.top,
       width:plot.width, height:plot.height, x:index*plot.scaleX,
     };
   },ch.value);
@@ -49,16 +49,20 @@ async function hover(page, row, ch) {
   assert.equal(label.value,ch.value);
   const [reading, unit] = label.text.split(' ');
   const scale = {MHz:1e6,GHz:1e9,mm:0.001,'km/s':1000}[unit];
-  assert(Math.abs(Number(reading)*scale / modes[row.unit].convert(marker.labelHz)-1)<1e-6);
+  // Identify the displayed frequency by the painted text, independently
+  // of how the widget maps a reversed plot index to a coordinate.
+  const matches = marker.frequencies.filter(hz=>
+    Math.abs(Number(reading)*scale / modes[row.unit].convert(hz)-1)<1e-6);
+  assert.equal(matches.length,1);
   const image = row.id+'-'+ch.cell+'.png';
-  await page.screenshot({path:join(output,image),
+  await page.screenshot({path:join(directory,image),
     clip:{x:marker.left, y:marker.top, width:marker.width, height:marker.height}});
   const expectedHz = frequency(ch.cell);
-  return {...ch, index:marker.index, expectedHz, labelHz:marker.labelHz,
+  return {...ch, index:marker.index, expectedHz, labelHz:matches[0],
     expected:modes[row.unit].convert(expectedHz), observed:label.text, image};
 }
 
-async function capture(page, cell, unit) {
+async function capture(page, cell, unit, directory, fixed) {
   const centerHz = frequency(cell+0.5);
   const symbol = modes[unit].label;
   await page.locator('.aladin-spectra-unit select,select.aladin-spectra-unit').first().selectOption(symbol);
@@ -75,33 +79,39 @@ async function capture(page, cell, unit) {
   });
   const row = {id:unit+'-'+cell,centerHz,centerCell:cell,unit,...snapshot,channels:[]};
   assert.equal(row.sampleCount-row.masked,channels.length);
-  assert.equal(row.labelCount,304);
+  assert.equal(row.labelCount,fixed ? row.sampleCount : 304);
   assert.equal(row.sampleCount,300);
   for (const ch of channels) {
-    const result = await hover(page,row,ch);
-    // Record a failing case only when the labelled channel and the hovered
-    // value both agree with this proposal's actual index mapping.
+    const result = await hover(page,row,ch,directory);
     const offset = ch.cell-cell;
     assert.equal(result.index,unit==='frequency' ? 150+offset : 149-offset);
-    assert.equal(result.labelHz, Math.fround(frequency(96+result.index)));
-    assert.equal(result.labelHz===Math.fround(result.expectedHz), cell===246 && unit==='frequency');
+    assert.equal(result.labelHz, Math.fround(fixed ? result.expectedHz : frequency(96+result.index)));
+    assert.equal(result.labelHz===Math.fround(result.expectedHz), fixed || (cell===246 && unit==='frequency'));
     row.channels.push(result);
   }
   console.log(row.id,row.labelCount,row.sampleCount,row.channels.map(ch=>ch.observed));
   return row;
 }
 
-const viewer = await cubeViewer({scratch,variants:['candidate'],properties,slabs,target,fov:1,width:900,height:540});
+const variants = ['before','after'];
+const viewer = await cubeViewer({scratch,variants,properties,slabs,target,fov:1,width:900,height:540});
 try {
-  const {page,loaded} = await viewer.open('candidate',traceLabels);
-  const cases = [];
-  for (const {cell} of channels) cases.push(await capture(page,cell,'frequency'));
-  for (const unit of ['wavelength','velocity']) cases.push(await capture(page,246,unit));
-  const tiles = [...loaded].sort();
-  assert.equal(tiles.filter(path=>path.includes('/Norder2_6/')).length,2);
-  assert.deepEqual(viewer.errors,[]);
-  const manifest = {browser:viewer.info,revision:viewer.revisions.candidate,spectralOrder,restFrequencyHz,tiles,cases};
-  await writeFile(join(output,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+  assert.notEqual(viewer.revisions.before,viewer.revisions.after);
+  for (const variant of variants) {
+    const fixed = variant==='after';
+    const directory = fixed ? join(output,'after') : output;
+    await mkdir(directory,{recursive:true});
+    const {page,loaded} = await viewer.open(variant,traceLabels);
+    const cases = [];
+    for (const {cell} of channels) cases.push(await capture(page,cell,'frequency',directory,fixed));
+    for (const unit of ['wavelength','velocity']) cases.push(await capture(page,246,unit,directory,fixed));
+    const tiles = [...loaded].sort();
+    assert.equal(tiles.filter(path=>path.includes('/Norder2_6/')).length,2);
+    assert.deepEqual(viewer.errors,[]);
+    const manifest = {browser:viewer.info,revision:viewer.revisions[variant],spectralOrder,restFrequencyHz,tiles,cases};
+    await writeFile(join(directory,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+    await page.close();
+  }
 } finally {
   await viewer.close();
 }

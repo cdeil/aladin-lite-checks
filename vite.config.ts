@@ -25,6 +25,7 @@ export default defineConfig({
         wcsExport: resolve('checks/wcs-export/index.html'),
         renderCost: resolve('checks/render-cost/index.html'),
         projectionMesh: resolve('checks/projection-mesh/index.html'),
+        cubeFrames: resolve('checks/cube-frames/index.html'),
         tileFallback: resolve('checks/tile-fallback/index.html'),
         spectralLabels: resolve('checks/spectral-labels/index.html'),
         trimmedCube: resolve('checks/trimmed-cube/index.html'),

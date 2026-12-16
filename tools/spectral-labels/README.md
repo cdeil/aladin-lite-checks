@@ -1,21 +1,24 @@
-# Spectral labels in the pending HiPS3D proposal
+# Spectral hover labels before and after the fix
 
-This check runs [Aladin Lite #408](https://github.com/cds-astro/aladin-lite/pull/408)
+Compare [Aladin Lite #408](https://github.com/cds-astro/aladin-lite/pull/408)
 at [eb9e826f](https://github.com/cds-astro/aladin-lite/tree/eb9e826f4710a9e4a50a8c0173788b3581964016)
-without source changes. The test concerns that proposal. It makes no claim about a
-released viewer.
+with [the two changes to the spectral widget](https://github.com/cdeil/aladin-lite/compare/eb9e826f4710a9e4a50a8c0173788b3581964016...911620601e925b27fc72f8607cb02074da00c9a5).
+The check uses WebKit and synthetic FITS data. It covers these two builds of the proposal.
 
 Follow the [capture prerequisites](../capture/README.md), clone Aladin Lite and use a
 separate scratch directory for the build.
 
 ```sh
 git -C "$aladin_sources" fetch https://github.com/cds-astro/aladin-lite.git eb9e826f4710a9e4a50a8c0173788b3581964016
+git -C "$aladin_sources" fetch https://github.com/cdeil/aladin-lite.git 911620601e925b27fc72f8607cb02074da00c9a5
 sh tools/spectral-labels/run.sh "$aladin_sources" /path/to/scratch/spectral-labels
 ```
 
 The optional third argument overrides `public/checks/spectral-labels/captures`. With
 existing bundles run `node tools/spectral-labels/check.mjs /path/to/scratch/spectral-labels /path/to/captures`.
-The browser reads generated FITS data only from the loopback server.
+The browser reads generated FITS data only from the loopback server. The original
+captures are in the output directory and the fixed captures are in its `after/`
+subdirectory. Each has a manifest and 15 widget screenshots.
 
 ## Known input
 
@@ -57,10 +60,16 @@ The last two rows return to the aligned window to separate the unit change from
 the clipping offset. The widget [reverses the values](https://github.com/cds-astro/aladin-lite/blob/eb9e826f4710a9e4a50a8c0173788b3581964016/src/js/SpectraDisplayer.js#L215-L233)
 while [the hover reads both arrays at the same index](https://github.com/cds-astro/aladin-lite/blob/eb9e826f4710a9e4a50a8c0173788b3581964016/src/js/SpectraDisplayer.js#L982-L998).
 
-The script selects the actual dropdown and moves the pointer over each finite sample.
-It observes the two yellow canvas text draws, verifies the hovered value and coordinate
-against the widget's arrays, and saves an unscaled crop of the widget. The manifest's
-`observed` preserves the displayed text. `labelHz` is the frequency at the hovered
-index, `expectedHz` the analytical lower edge and `expected` that edge converted to SI
-units. The script asserts this reproduction, including its negative control, so changes
-to the observed failure require review.
+The fix crops coordinates and values together, then looks up the matching
+coordinate when the plotted values run in reverse. The widget has 300
+coordinates for 300 samples. All 15 labels agree with the expected cells,
+compared with 3 of 15 before. For example, the radio velocity of the 11-count
+sample changes from +201,108 to −47,842 km/s.
+
+The script selects the unit dropdown and moves the pointer over each finite sample.
+It reads the two yellow canvas text draws and verifies the hovered value. It then
+finds the unique frequency in the plot's coordinate array that produces the displayed
+text, independently of the lookup index, and saves an unscaled crop of the widget.
+The manifest records the text in `observed`, the matched frequency in `labelHz`, the
+analytical lower edge in `expectedHz`, and the corresponding SI quantity in `expected`.
+The original offsets and the corrected labels are both asserted on every run.

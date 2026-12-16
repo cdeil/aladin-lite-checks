@@ -9,6 +9,10 @@ browser captures and inspect the underlying measurements. The skies are syntheti
   or compare the spread in [two timing runs](https://cdeil.github.io/aladin-lite-checks/checks/pixel-rays/#timing).
 - [Four layers, one draw](https://cdeil.github.io/aladin-lite-checks/checks/render-cost/)
   compares offscreen WebGL2 and WebGPU rendering time, accuracy and board energy.
+- [One target, two sky frames](https://cdeil.github.io/aladin-lite-checks/checks/cube-frames/)
+  compares two independent fixes on [#408](https://github.com/cds-astro/aladin-lite/pull/408).
+  Switch the display coordinates or [read four channels](https://cdeil.github.io/aladin-lite-checks/checks/cube-frames/?case=spectrum)
+  from a Galactic cube.
 - [Why does the grid jump?](https://cdeil.github.io/aladin-lite-checks/checks/grid-zoom/)
   reproduces a declination label in [#379](https://github.com/cds-astro/aladin-lite/issues/379)
   that seems to move across the centre as the grid spacing changes.
@@ -25,7 +29,7 @@ browser captures and inspect the underlying measurements. The skies are syntheti
 - [HiPS without Allsky](https://cdeil.github.io/aladin-lite-checks/checks/tile-fallback/)
   tests small tiles at two zoom levels across three revisions around [#444](https://github.com/cds-astro/aladin-lite/pull/444).
 - [Spectral hover labels](https://cdeil.github.io/aladin-lite-checks/checks/spectral-labels/)
-  follows three known FITS samples through five views of the HiPS3D proposal in [#408](https://github.com/cds-astro/aladin-lite/pull/408).
+  follows three known FITS samples before and after the label fixes to [#408](https://github.com/cds-astro/aladin-lite/pull/408).
 - [Missing pixels or a stored −1?](https://cdeil.github.io/aladin-lite-checks/checks/trimmed-cube/)
   compares signed integer pixels with the empty margins of a trimmed cube in [#446](https://github.com/cds-astro/aladin-lite/pull/446).
 
@@ -61,6 +65,7 @@ ring positions in five images and reads their FITS headers with Astropy.
 
 For the other checks, follow the [mesh capture steps](tools/capture/README.md),
 [tile fallback steps](tools/tile-fallback/README.md),
+[cube frame steps](tools/cube-frames/README.md),
 [spectral label steps](tools/spectral-labels/README.md) or
 [trimmed cube steps](tools/trimmed-cube/README.md).
 The two mesh comparisons share the same [analytic projections](checks/hips-rim/method.md)

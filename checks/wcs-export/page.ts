@@ -2,7 +2,7 @@ import {fetchViews, offset, pixels, type Prediction, type Star, type View} from 
 import {plot} from './plot.ts';
 
 const id = (name: string) => document.getElementById(name)!;
-const headers = {exported: 'PNG header', signOnly: 'Sign only', corrected: 'Reference'};
+const headers = {exported: 'PNG header', signOnly: 'Sign only', corrected: 'Reference', fixed: 'With fix'};
 const explanations = {
   mirror: 'Flipping the horizontal sign leaves the wrong angle. The reference also adjusts the rotation and scale.',
   zero: 'Without rotation, changing the sign alone brings all seven predictions within 0.01 px of the viewer.',
@@ -15,7 +15,7 @@ function title(view: View) {
   return `${view.fov}° ${view.projection}` + (view.mirrored ? ' · mirror' : '') + (view.roll ? ` · ${view.roll}°` : '');
 }
 
-function summary(view: View) {
+function summary(view: View, patched: View) {
   const row = document.createElement('tr');
   const label = document.createElement('th');
   label.scope = 'row';
@@ -24,19 +24,21 @@ function summary(view: View) {
   link.textContent = title(view);
   label.append(link);
   row.append(label);
-  for (const key of ['exported', 'signOnly', 'corrected'] as const) {
+  for (const key of ['exported', 'signOnly'] as const) {
     row.insertCell().textContent = key === 'signOnly' && !view.mirrored
       ? '—' : pixels(Math.max(...view.stars.map(star => offset(star,key))));
   }
+  row.insertCell().textContent = pixels(Math.max(...patched.stars.map(star => offset(star,'exported'))));
   return row;
 }
 
-function inspect(view: View, star: Star, key: Prediction) {
-  const label = headers[key];
+function inspect(view: View, original: View, star: Star, mode: keyof typeof headers) {
+  const label = headers[mode];
+  const key = mode === 'fixed' ? 'exported' : mode;
   const distance = pixels(offset(star,key)) + ' px';
   id('finding').textContent = view.id === 'control'
-    ? 'In this control, the PNG header agrees to within 0.01 px.'
-    : `The PNG header puts star ${star.id} ${pixels(offset(star,'exported'))} pixels away.`;
+    ? 'In this control, the original PNG header agrees to within 0.01 px.'
+    : `The original PNG header puts star ${star.id} ${pixels(offset(original.stars.find(item => item.id === star.id)!,'exported'))} pixels away.`;
   const svg = document.querySelector<SVGSVGElement>('#field')!;
   const message = `${title(view)}. Star ${star.id}. ${label} offset from viewer ${distance}.`;
   id('announce').textContent = message;
@@ -52,13 +54,15 @@ function inspect(view: View, star: Star, key: Prediction) {
   [star.viewer, star[key], star.png].forEach((pair, i) => {
     pair.forEach((value,j) => rows[i].cells[j+1].textContent = value.toFixed(i === 2 ? 0 : 2));
   });
-  id('scope').textContent = view.mirrored
-    ? 'Sign only and Reference are calculated headers.'
-    : 'Reference is a calculated header.';
+  id('scope').textContent = mode === 'fixed' ? 'Measured from a PNG exported by the patched viewer.'
+    : view.mirrored ? 'Sign only and Reference are calculated headers.' : 'Reference is a calculated header.';
   id('view').textContent = title(view);
-  id('explanation').textContent = explanations[view.id];
+  id('explanation').textContent = mode === 'fixed'
+    ? 'The patched header accounts for reflection, rotation and the projection’s pixel scale.'
+    : explanations[view.id];
 
   const parameters = id('parameters');
+  id('compared').textContent = mode === 'fixed' ? 'With fix' : 'Reference';
   parameters.replaceChildren();
   for (const name of ['CDELT1', 'CDELT2', 'LONPOLE'] as const) {
     const row = document.createElement('tr');
@@ -66,7 +70,7 @@ function inspect(view: View, star: Star, key: Prediction) {
     label.scope = 'row';
     label.textContent = name;
     row.append(label);
-    for (const header of [view.header, view.correctedHeader]) {
+    for (const header of [original.header, mode === 'fixed' ? view.header : view.correctedHeader]) {
       row.insertCell().textContent = header[name].toFixed(name === 'LONPOLE' ? 0 : 8).replace('-', '−');
     }
     parameters.append(row);
@@ -74,9 +78,10 @@ function inspect(view: View, star: Star, key: Prediction) {
 }
 
 async function start() {
-  const views = await fetchViews(new URL('./', document.baseURI));
+  const folder = new URL('./', document.baseURI);
+  const [views, patched] = await Promise.all([fetchViews(folder),fetchViews(folder,true)]);
   const form = document.querySelector('form')!;
-  const summaryRows = views.map(summary);
+  const summaryRows = views.map((view,i) => summary(view,patched[i]));
   id('summary').append(...summaryRows);
   for (const star of views[0].stars) {
     const label = document.createElement('label');
@@ -92,10 +97,12 @@ async function start() {
   const choices = form.querySelectorAll<HTMLInputElement>('[name="header"]');
 
   function update(params: URLSearchParams, save: boolean) {
-    const view = views.find(row => row.id === params.get('case')) ?? views[0];
-    const star = view.stars.find(point => point.id === params.get('star')) ?? view.stars[0];
+    const index = Math.max(0, views.findIndex(row => row.id === params.get('case')));
+    const view = views[index];
+    const starIndex = Math.max(0, view.stars.findIndex(point => point.id === params.get('star')));
+    const star = view.stars[starIndex];
     const mode = params.get('header');
-    const key = mode === 'corrected' || (mode === 'signOnly' && view.mirrored) ? mode : 'exported';
+    const key = mode === 'fixed' || mode === 'corrected' || (mode === 'signOnly' && view.mirrored) ? mode : 'exported';
     const url = '?case=' + view.id + (star.id === 'A' ? '' : '&star=' + star.id)
       + (key === 'exported' ? '' : '&header=' + key);
     if (save && location.search !== url) history.pushState(null, '', url);
@@ -108,10 +115,13 @@ async function start() {
       input.disabled = input.value === 'signOnly' && !view.mirrored;
       const label = input.labels![0];
       label.hidden = input.disabled;
-      label.querySelector('strong')!.textContent = pixels(offset(star, input.value as Prediction)) + ' px';
+      const error = input.value === 'fixed' ? offset(patched[index].stars[starIndex],'exported')
+        : offset(star, input.value as Prediction);
+      label.querySelector('strong')!.textContent = pixels(error) + ' px';
     }
     summaryRows.forEach((row,i) => row.classList.toggle('current', views[i] === view));
-    inspect(view, star, key);
+    const selected = key === 'fixed' ? patched[index] : view;
+    inspect(selected, view, selected.stars[starIndex], key);
   }
 
   const restore = () => update(new URLSearchParams(location.search), false);

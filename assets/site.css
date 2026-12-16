@@ -179,3 +179,8 @@ code { font: .9em var(--mono); }
   #grid-preview svg { max-width: 330px; }
   #grid-preview span:last-of-type { margin-top: 5px; }
 }
+
+#frames-preview img { aspect-ratio:auto; max-height:none }
+@media (max-width:740px) {
+  #frames-preview span { position:static; margin-block:8px }
+}

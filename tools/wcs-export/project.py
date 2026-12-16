@@ -35,7 +35,7 @@ def reference_header(case, header):
     }
 
 
-def project(case, data):
+def project(case, data, fixed):
     header = exported_header(case)
     case["header"] = header
     proj = case["projection"]
@@ -45,9 +45,13 @@ def project(case, data):
     assert math.dist((header["CRVAL1"], header["CRVAL2"]), data["center"]) < 1e-8
     assert (header["CTYPE1"], header["CTYPE2"]) == ("RA---" + proj, "DEC--" + proj)
     assert header["RADESYS"] == "ICRS" and header["CUNIT1"] == header["CUNIT2"] == "deg"
-    assert math.isclose(abs(header["CDELT1"]) * width, case["fov"])
     sign = abs(header["CDELT1"]) if case["mirrored"] else header["CDELT1"]
     case["correctedHeader"] = reference_header(case, header)
+    if fixed:
+        for key in ("CDELT1", "CDELT2", "LONPOLE"):
+            assert math.isclose(header[key], case["correctedHeader"][key]), key
+    else:
+        assert math.isclose(abs(header["CDELT1"]) * width, case["fov"])
     stars = case["stars"]
     assert [s["id"] for s in stars] == list("ABCDEFG")
     for mode, metadata in (
@@ -70,13 +74,16 @@ def project(case, data):
 
     assert worst("png") < 1.5, "PNG ring misplaced"
     assert worst("corrected") < 0.02, "Reference geometry disagrees with the viewer"
+    if fixed:
+        assert worst("exported") < 0.001, "Patched PNG disagrees with the viewer"
     modes = ("exported", "signOnly", "corrected", "png")
     errors = ", ".join(f"{mode} {worst(mode):.6g}" for mode in modes)
     print(case["id"], "max distances from viewer in pixels", errors, file=sys.stderr)
 
 
 data = json.loads(Path(sys.argv[1]).read_text())
+assert sys.argv[2:] in ([], ["--fixed"])
 assert [case["id"] for case in data["cases"]] == ["mirror", "tan", "sin", "zero", "control"]
 for case in data["cases"]:
-    project(case, data)
+    project(case, data, fixed=sys.argv[2:] == ["--fixed"])
 print(json.dumps(data, indent=2, allow_nan=False))
